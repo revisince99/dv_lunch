@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DV LUNCH" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23141923'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' fill='%23FF6B2C' font-family='sans-serif' font-weight='900' font-size='76' letter-spacing='-2'%3EDV%3C/text%3E%3Ctext x='50%25' y='73%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='800' font-size='24' letter-spacing='3'%3ELUNCH%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23141923'/%3E%3Ctext x='50%25' y='46%25' dominant-baseline='middle' text-anchor='middle' fill='%23FF6B2C' font-family='sans-serif' font-weight='900' font-size='76' letter-spacing='-2'%3EDV%3C/text%3E%3Ctext x='50%25' y='73%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='800' font-size='24' letter-spacing='3'%3ELUNCH%3C/text%3E%3C/svg%3E" />
 
@@ -1120,39 +1121,10 @@
         }
 
         const icon192 = createAppPngIcon(192);
-        const icon512 = createAppPngIcon(512);
-        const baseUrl = window.location.origin + window.location.pathname;
-        const scopeUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl.replace(/[^/]*$/, '');
-
-        const manifestObj = {
-          id: scopeUrl,
-          name: 'DV LUNCH',
-          short_name: 'DV LUNCH',
-          description: 'DV 팀 도시락 취합 및 월 정산 대시보드',
-          start_url: baseUrl,
-          scope: scopeUrl,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#141923',
-          theme_color: '#141923',
-          icons: [
-            ...(icon192 ? [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' }] : []),
-            ...(icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' }] : [])
-          ]
-        };
-
-        try {
-          const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = manifestDataUrl;
-          document.head.appendChild(link);
-
-          if (icon192) {
-            const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-            if (appleIcon) appleIcon.href = icon192;
-          }
-        } catch (e) {}
+        if (icon192) {
+          const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (appleIcon) appleIcon.href = icon192;
+        }
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
