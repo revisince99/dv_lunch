@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DV LUNCH" />
+  <link id="pwaManifestLink" rel="manifest" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F172A'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23EA580C' font-family='sans-serif' font-weight='900' font-size='84'%3EDV%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F172A'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23EA580C' font-family='sans-serif' font-weight='900' font-size='84'%3EDV%3C/text%3E%3C/svg%3E" />
 
@@ -327,6 +328,14 @@
 
         <!-- 우측: 실시간 동기화 상태 + 관리자 액션 + 다크모드 + 관리자 잠금 버튼 -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="btnInstallPwa" title="스마트폰/PC 앱으로 설치"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-dv-border/80 bg-dv-light text-dv-dark hover:bg-orange-100 transition whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>앱 설치</span>
+          </button>
+
           <button type="button" id="btnLiveSyncBadge" title="클릭하여 최신 데이터 즉시 불러오기"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition whitespace-nowrap">
             <span id="liveSyncDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -1013,11 +1022,161 @@
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 5: 앱 설치 안내 모달                                 -->
+  <!-- ========================================================= -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="animate-modal bg-white rounded-3xl shadow-2xl w-full max-w-sm border border-slate-200/80 overflow-hidden">
+      <div class="p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-slate-900 text-dv font-black text-xs flex items-center justify-center">DV</span>
+            <h3 class="text-base font-black text-slate-900">홈 화면에 앱 설치</h3>
+          </div>
+          <button type="button" class="close-modal p-1 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+        </div>
+        <div id="installGuideBody" class="text-xs text-slate-600 space-y-2.5 leading-relaxed break-keep"></div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex justify-end bg-slate-50/70">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- JAVASCRIPT                                                -->
   <!-- ========================================================= -->
   <script>
     (function () {
       'use strict';
+
+      // =======================================================
+      // 0. PWA MANIFEST (PNG ICON) & SERVICE WORKER SETUP
+      // =======================================================
+      let deferredInstallPrompt = null;
+
+      function createAppPngIcon(size) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const r = Math.round(size * 0.22);
+
+          // 배경 둥근 사각형
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // DV 텍스트
+          ctx.fillStyle = '#FF6B2C';
+          ctx.font = `900 ${Math.round(size * 0.42)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('DV', size / 2, size * 0.46);
+
+          // LUNCH 서브 텍스트
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `800 ${Math.round(size * 0.13)}px sans-serif`;
+          ctx.fillText('LUNCH', size / 2, size * 0.74);
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function initPwaSupport() {
+        const icon192 = createAppPngIcon(192);
+        const icon512 = createAppPngIcon(512);
+        const baseUrl = window.location.origin + window.location.pathname;
+
+        const manifestObj = {
+          name: 'DV LUNCH · 도시락 취합',
+          short_name: 'DV LUNCH',
+          description: 'DV 팀 도시락 취합 및 월 정산 대시보드',
+          start_url: baseUrl,
+          scope: baseUrl.replace(/[^/]*$/, ''),
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#F6F7FB',
+          theme_color: '#0F172A',
+          icons: [
+            ...(icon192 ? [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }] : []),
+            ...(icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] : [])
+          ]
+        };
+
+        try {
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = manifestUrl;
+          document.head.appendChild(link);
+
+          if (icon192) {
+            const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+            if (appleIcon) appleIcon.href = icon192;
+          }
+        } catch (e) {}
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('btnInstallPwa');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('btnInstallPwa');
+        if (btn) btn.classList.add('hidden');
+        showToast('DV LUNCH 앱이 설치되었습니다!');
+      });
+
+      function handleInstallClick() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(() => {
+            deferredInstallPrompt = null;
+          });
+          return;
+        }
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const bodyEl = document.getElementById('installGuideBody');
+        if (isIOS) {
+          bodyEl.innerHTML = `
+            <p class="font-bold text-slate-800">아이폰(Safari) 설치 방법:</p>
+            <p>1. 하단 브라우저 바의 <strong>공유 버튼(⬆️)</strong>을 누릅니다.</p>
+            <p>2. 아래로 내려 <strong>[홈 화면에 추가]</strong>를 선택합니다.</p>
+            <p>3. 우측 상단 <strong>[추가]</strong>를 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
+          `;
+        } else {
+          bodyEl.innerHTML = `
+            <p class="font-bold text-slate-800">안드로이드 / PC Chrome 설치 방법:</p>
+            <p>1. 카카오톡에서 열었다면 먼저 우측 하단 <strong>⋮ → [다른 브라우저로 열기]</strong>로 Chrome을 열어주세요.</p>
+            <p>2. Chrome 우측 상단 <strong>메뉴(⋮) → [홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong>를 누릅니다.</p>
+            <p class="text-[11px] text-slate-400 pt-1">※ 이미 설치되어 있다면 바탕화면이나 앱 서랍에서 'DV LUNCH'를 실행해 주세요.</p>
+          `;
+        }
+        document.getElementById('installGuideModal').classList.remove('hidden');
+      }
 
       // =======================================================
       // 1. CONSTANTS & STORAGE KEYS
@@ -1589,6 +1748,8 @@
         document.getElementById('menuEditModal').classList.add('hidden');
         document.getElementById('adminPinModal').classList.add('hidden');
         document.getElementById('mobileDrawer').classList.add('hidden');
+        const installModal = document.getElementById('installGuideModal');
+        if (installModal) installModal.classList.add('hidden');
         confirmCallback = null;
       }
 
@@ -2874,6 +3035,7 @@
       // 8. EVENT LISTENERS
       // =======================================================
       document.getElementById('btnLogoHome').addEventListener('click', () => switchTab('home'));
+      document.getElementById('btnInstallPwa').addEventListener('click', handleInstallClick);
 
       document.getElementById('btnThemeToggle').addEventListener('click', () => {
         const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
@@ -3263,6 +3425,7 @@
       // =======================================================
       // 9. INITIALIZATION
       // =======================================================
+      initPwaSupport();
       initTheme();
       loadState();
       renderMenuLegend();
