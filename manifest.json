@@ -1,0 +1,16 @@
+{
+  "name": "DV LUNCH · 도시락 취합",
+  "short_name": "DV LUNCH",
+  "start_url": "/dv_lunch/",
+  "scope": "/dv_lunch/",
+  "display": "standalone",
+  "background_color": "#F6F7FB",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "https://revisince99.github.io/dv_lunch/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
