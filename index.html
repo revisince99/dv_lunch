@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DV LUNCH · DINING HUB</title>
+  <!-- 모바일 앱 모드(PWA) 설정 -->
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DV LUNCH" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F172A'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23EA580C' font-family='sans-serif' font-weight='900' font-size='84'%3EDV%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F172A'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23EA580C' font-family='sans-serif' font-weight='900' font-size='84'%3EDV%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            dv: {
+              DEFAULT: '#EA580C',
+              bright: '#FF6B2C',
+              dark: '#C2410C',
+              light: '#FFF7ED',
+              border: '#FDBA74',
+            }
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15,23,42,0.03), 0 10px 30px -10px rgba(15,23,42,0.08)',
+            'card-hover': '0 4px 12px rgba(15,23,42,0.05), 0 16px 36px -12px rgba(15,23,42,0.12)',
+            elevated: '0 16px 40px -10px rgba(15,23,42,0.18)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F7FB;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(255, 107, 44, 0.08) 0px, transparent 48%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.07) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #0F172A;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .hero-mesh-dark {
+      background-color: #111827;
+      background-image: linear-gradient(160deg, #1E293B 0%, #0F172A 58%, #0B1120 100%);
+    }
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-modal { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-sheet-up { animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .sticky-col-shadow {
+      box-shadow: 4px 0 12px -4px rgba(15, 23, 42, 0.08);
+    }
+    .custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 0.85rem;
+      padding-right: 1.9rem !important;
+    }
+    .lunch-cell-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      text-align: center;
+      text-align-last: center;
+    }
+    .safe-pb {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    /* ========================================================= */
+    /* DARK MODE REFINED PALETTE (LIGHT MODE UNCHANGED)          */
+    /* ========================================================= */
+    html.dark {
+      color-scheme: dark;
+    }
+    html.dark body {
+      background-color: #090E1A;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(234, 88, 12, 0.09) 0px, transparent 46%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.06) 0px, transparent 52%);
+      color: #F1F5F9;
+    }
+    html.dark .glass-surface {
+      background: rgba(15, 23, 42, 0.86);
+      border-color: rgba(51, 65, 85, 0.78);
+    }
+    html.dark .hero-mesh-dark {
+      background-color: #10192B;
+      background-image: linear-gradient(155deg, #1A2742 0%, #10192B 58%, #0B1220 100%);
+      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    html.dark .bg-white,
+    html.dark .bg-white\/95,
+    html.dark .bg-white\/90 {
+      background-color: #131C2E !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/50 {
+      background-color: #192438 !important;
+    }
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/90 {
+      background-color: #1E293B !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50\/80:hover,
+    html.dark .hover\:bg-slate-50\/70:hover {
+      background-color: #1B273D !important;
+    }
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-slate-200\/80:hover,
+    html.dark .hover\:bg-slate-200\/70:hover {
+      background-color: #26354D !important;
+    }
+
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-200\/85,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/75,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-200\/60 {
+      border-color: rgba(51, 65, 85, 0.78) !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(51, 65, 85, 0.55) !important;
+    }
+    html.dark .ring-slate-900\/\[0\.06\] {
+      --tw-ring-color: rgba(148, 163, 184, 0.16) !important;
+    }
+    html.dark .sticky-col-shadow {
+      box-shadow: 4px 0 14px -4px rgba(0, 0, 0, 0.48);
+    }
+
+    html.dark .text-slate-900 { color: #F8FAFC !important; }
+    html.dark .text-slate-800 { color: #E2E8F0 !important; }
+    html.dark .text-slate-700 { color: #CBD5E1 !important; }
+    html.dark .text-slate-600 { color: #94A3B8 !important; }
+    html.dark .text-slate-500 { color: #94A3B8 !important; }
+    html.dark .text-slate-400 { color: #64748B !important; }
+    html.dark .text-slate-300 { color: #475569 !important; }
+    html.dark .hero-mesh-dark .text-slate-300 { color: #CBD5E1 !important; }
+    html.dark .hero-mesh-dark .text-slate-400 { color: #94A3B8 !important; }
+    html.dark .text-dv-dark { color: #FB923C !important; }
+    html.dark .bg-dv-light {
+      background-color: rgba(234, 88, 12, 0.16) !important;
+    }
+    html.dark .border-dv-border\/70,
+    html.dark .border-dv-border\/60,
+    html.dark .ring-dv-border\/50 {
+      border-color: rgba(251, 146, 60, 0.35) !important;
+      --tw-ring-color: rgba(251, 146, 60, 0.35) !important;
+    }
+
+    html.dark .view-tab-btn.bg-slate-900,
+    html.dark .menu-day-btn.bg-slate-900,
+    html.dark #sheetDateChips button.bg-slate-900,
+    html.dark #btnHomeMenuToday.bg-slate-900,
+    html.dark #btnHomeMenuNext.bg-slate-900 {
+      background-color: #EA580C !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
+    }
+    html.dark .month-tab-btn.bg-white,
+    html.dark #btnSheetModeCard.bg-white,
+    html.dark #btnSheetModeTable.bg-white {
+      background-color: #293548 !important;
+      color: #F8FAFC !important;
+    }
+
+    html.dark .from-emerald-50\/90,
+    html.dark .from-emerald-50\/70 {
+      background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(19, 28, 46, 0.92)) !important;
+    }
+    html.dark .from-rose-50\/90,
+    html.dark .bg-rose-50\/40,
+    html.dark .bg-rose-50\/70 {
+      background-image: none !important;
+      background-color: rgba(244, 63, 94, 0.12) !important;
+    }
+    html.dark .from-indigo-50\/80 {
+      background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(19, 28, 46, 0.92)) !important;
+    }
+    html.dark .border-indigo-200\/70 { border-color: rgba(129, 140, 248, 0.28) !important; }
+    html.dark .border-emerald-200,
+    html.dark .border-emerald-200\/80,
+    html.dark .border-emerald-200\/70 { border-color: rgba(52, 211, 153, 0.28) !important; }
+    html.dark .border-rose-200\/80,
+    html.dark .border-rose-200\/70,
+    html.dark .border-rose-200\/60 { border-color: rgba(251, 113, 133, 0.28) !important; }
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700 { color: #6EE7B7 !important; }
+    html.dark .text-rose-900,
+    html.dark .text-rose-800,
+    html.dark .text-rose-700,
+    html.dark .text-rose-600 { color: #FDA4AF !important; }
+    html.dark .bg-emerald-100\/90,
+    html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.18) !important; }
+    html.dark .bg-rose-100\/90,
+    html.dark .bg-rose-100,
+    html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.18) !important; }
+
+    html.dark .bg-orange-50, html.dark .bg-orange-50\/90 { background-color: rgba(249, 115, 22, 0.16) !important; color: #FDBA74 !important; border-color: rgba(251, 146, 60, 0.34) !important; }
+    html.dark .bg-rose-50\/90 { background-color: rgba(244, 63, 94, 0.16) !important; color: #FDA4AF !important; border-color: rgba(251, 113, 133, 0.34) !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/90 { background-color: rgba(245, 158, 11, 0.16) !important; color: #FCD34D !important; border-color: rgba(251, 191, 36, 0.34) !important; }
+    html.dark .bg-purple-50, html.dark .bg-purple-50\/90 { background-color: rgba(168, 85, 247, 0.16) !important; color: #D8B4FE !important; border-color: rgba(192, 132, 252, 0.34) !important; }
+    html.dark .bg-emerald-50\/90 { background-color: rgba(16, 185, 129, 0.16) !important; color: #6EE7B7 !important; border-color: rgba(52, 211, 153, 0.34) !important; }
+    html.dark .bg-sky-50, html.dark .bg-sky-50\/90 { background-color: rgba(14, 165, 233, 0.16) !important; color: #7DD3FC !important; border-color: rgba(56, 189, 248, 0.34) !important; }
+    html.dark .bg-lime-50, html.dark .bg-lime-50\/90 { background-color: rgba(132, 204, 22, 0.16) !important; color: #BEF264 !important; border-color: rgba(163, 230, 53, 0.34) !important; }
+    html.dark .bg-yellow-50, html.dark .bg-yellow-50\/90 { background-color: rgba(234, 179, 8, 0.16) !important; color: #FDE047 !important; border-color: rgba(250, 204, 21, 0.34) !important; }
+
+    html.dark input,
+    html.dark textarea {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: rgba(71, 85, 105, 0.8) !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748B !important;
+    }
+    html.dark select option {
+      background-color: #0F172A;
+      color: #F1F5F9;
+    }
+    html.dark .custom-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394A3B8' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    }
+    html.dark ::-webkit-scrollbar-track { background: #0F172A; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-dv-light selection:text-dv-dark pb-28 lg:pb-14">
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER (PC + MOBILE ADAPTIVE)                         -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 glass-surface border-b border-slate-200/75 shadow-[0_1px_12px_rgba(15,23,42,0.03)]">
+    <div class="h-[3px] w-full bg-gradient-to-r from-[#FF6B2C] via-[#F59E0B] to-[#6366F1]"></div>
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-14 sm:h-16 flex items-center justify-between gap-3">
+        <!-- 좌측: 브랜드 워드마크 + PC 월 선택 -->
+        <div class="flex items-center gap-4 min-w-0">
+          <button type="button" id="btnLogoHome" title="홈 대시보드로 이동"
+            class="flex items-center group shrink-0 text-left focus:outline-none">
+            <div class="leading-none">
+              <div class="text-[17px] sm:text-[19px] font-black tracking-tight text-slate-900 group-hover:opacity-80 transition whitespace-nowrap">
+                DV <span class="bg-gradient-to-r from-[#FF6B2C] to-[#EA580C] bg-clip-text text-transparent">LUNCH</span>
+              </div>
+              <div class="text-[9px] font-extrabold tracking-[0.24em] uppercase text-slate-400 mt-0.5 whitespace-nowrap">
+                DINING HUB
+              </div>
+            </div>
+          </button>
+
+          <!-- PC 월 전환 탭 + 관리자 전용 월 추가/삭제 -->
+          <div class="hidden md:flex items-center gap-1.5 pl-4 border-l border-slate-200/80 min-w-0">
+            <div id="monthTabsContainer" class="inline-flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 max-w-[230px] xl:max-w-[290px] overflow-x-auto no-scrollbar"></div>
+            <button type="button" id="btnAddNextMonth" title="다음달 시트 자동 생성"
+              class="admin-only hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-dv-dark bg-dv-light border border-dv-border/70 hover:bg-orange-100/80 transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>다음달</span>
+            </button>
+            <button type="button" id="btnDeleteMonth" title="현재 선택된 월 삭제"
+              class="admin-only hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200/80 hover:bg-rose-100 transition whitespace-nowrap">
+              <span>월 삭제</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 중앙: PC 메인 내비게이션 탭 -->
+        <nav id="mainViewTabs" class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70">
+          <button type="button" data-tab="home" class="view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">홈</button>
+          <button type="button" data-tab="menu" class="view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">주간 식단표</button>
+          <button type="button" data-tab="summary" class="view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">일별 취합</button>
+          <button type="button" data-tab="sheet" class="view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">주문 시트</button>
+          <button type="button" data-tab="settlement" class="view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">월 정산표</button>
+        </nav>
+
+        <!-- 우측: 실시간 동기화 상태 + 관리자 액션 + 다크모드 + 관리자 잠금 버튼 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="btnLiveSyncBadge" title="클릭하여 최신 데이터 즉시 불러오기"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition whitespace-nowrap">
+            <span id="liveSyncDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="liveSyncText">동기화</span>
+          </button>
+
+          <!-- PC 관리자 전용 유틸리티 -->
+          <div class="hidden xl:flex items-center gap-1.5">
+            <button type="button" id="btnHeaderPull"
+              class="admin-only hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 hover:bg-emerald-100 transition whitespace-nowrap disabled:opacity-50">
+              <span>불러오기</span>
+            </button>
+            <button type="button" id="btnHeaderPush"
+              class="admin-only hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-dv hover:bg-dv-dark transition shadow-xs whitespace-nowrap disabled:opacity-50">
+              <span>시트 저장</span>
+            </button>
+            <button type="button" id="btnOpenSheetModal"
+              class="admin-only hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
+              <span id="sheetStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>연동</span>
+            </button>
+            <button type="button" id="btnExportCsv"
+              class="admin-only hidden px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
+              CSV
+            </button>
+            <button type="button" id="btnResetData"
+              class="admin-only hidden px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-500 bg-white border border-slate-200 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition whitespace-nowrap">
+              초기화
+            </button>
+          </div>
+
+          <!-- 다크모드 토글 버튼 -->
+          <button type="button" id="btnThemeToggle" title="다크모드 전환"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition shrink-0">
+            <svg id="themeIconSun" class="hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="themeIconMoon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- 관리자 잠금/해제 버튼 -->
+          <button type="button" id="btnAdminToggle"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border transition whitespace-nowrap">
+            <svg id="adminLockIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span id="adminToggleLabel">관리자</span>
+          </button>
+
+          <!-- 모바일/태블릿 관리자 액션 시트 버튼 -->
+          <button type="button" id="btnOpenMobileDrawer" title="관리 메뉴"
+            class="admin-only hidden xl:hidden w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center hover:bg-slate-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6h.01M12 12h.01M12 18h.01" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 모바일/태블릿용 월 전환 스트립 -->
+      <div class="md:hidden pb-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div id="mobileMonthTabsContainer" class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0"></div>
+        <div class="admin-only hidden inline-flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnMobileAddMonth"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-dv-dark bg-dv-light border border-dv-border/70 whitespace-nowrap">
+            + 다음달
+          </button>
+          <button type="button" id="btnMobileDeleteMonth"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200/80 whitespace-nowrap">
+            월 삭제
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT                                              -->
+  <!-- ========================================================= -->
+  <main class="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: 홈 대시보드 (기본 첫 화면)                         -->
+    <!-- ======================================================= -->
+    <div id="view-home" class="tab-panel space-y-4 sm:space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <!-- 오늘 도시락 취합 -->
+        <section class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card hover:shadow-card-hover transition-shadow p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400"></div>
+          <div>
+            <div class="flex items-start justify-between gap-3 pt-1">
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-extrabold tracking-wider uppercase">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  TODAY
+                </div>
+                <h2 class="mt-2 text-[17px] sm:text-xl font-black text-slate-900 tracking-tight break-keep leading-snug">
+                  오늘 도시락 취합 <span id="homeTodayDateLabel" class="block sm:inline text-slate-400 font-bold text-xs sm:text-sm mt-0.5 sm:mt-0 sm:ml-1"></span>
+                </h2>
+              </div>
+              <div class="text-right shrink-0 bg-slate-50 border border-slate-200/70 rounded-2xl px-3.5 py-2">
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">TOTAL</div>
+                <div class="flex items-baseline justify-end gap-0.5 mt-0.5">
+                  <span id="homeTodayCount" class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums leading-none">0</span>
+                  <span class="text-xs font-bold text-slate-500">개</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 작성 / 미작성 인원 요약 -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/40 border border-emerald-200/70 p-3.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs sm:text-[11px] font-extrabold text-emerald-800 whitespace-nowrap">작성 인원</span>
+                  <span id="homeTodayOrderedCnt" class="px-2 py-0.5 rounded-md bg-emerald-100/90 text-[11px] font-black text-emerald-700 tabular-nums">0명</span>
+                </div>
+                <div id="homeTodayOrderedList" class="mt-2.5 flex flex-wrap gap-1.5 sm:gap-1 max-h-24 sm:max-h-20 overflow-y-auto no-scrollbar"></div>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-br from-rose-50/90 to-orange-50/30 border border-rose-200/70 p-3.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs sm:text-[11px] font-extrabold text-rose-800 whitespace-nowrap">미작성 인원</span>
+                  <span id="homeTodayUnorderedCnt" class="px-2 py-0.5 rounded-md bg-rose-100/90 text-[11px] font-black text-rose-600 tabular-nums">0명</span>
+                </div>
+                <div id="homeTodayUnorderedList" class="mt-2.5 flex flex-wrap gap-1.5 sm:gap-1 max-h-24 sm:max-h-20 overflow-y-auto no-scrollbar"></div>
+              </div>
+            </div>
+
+            <!-- 도시락 종류별 집계 -->
+            <div class="mt-4 pt-3.5 sm:pt-4 border-t border-slate-100">
+              <div class="text-[11px] sm:text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-2.5">도시락 종류별 현황</div>
+              <div id="homeTodayMenuPills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 다음날 도시락 취합 (주문 입력 카드) -->
+        <section class="hero-mesh-dark text-white rounded-2xl sm:rounded-3xl shadow-elevated ring-1 ring-white/10 p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30 text-[10px] font-extrabold tracking-wider uppercase">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
+                  NEXT ORDER
+                </div>
+                <h2 class="mt-2 text-[17px] sm:text-xl font-black text-white tracking-tight break-keep leading-snug">
+                  다음날 도시락 취합 <span id="homeNextDateLabel" class="block sm:inline text-slate-400 font-bold text-xs sm:text-sm mt-0.5 sm:mt-0 sm:ml-1"></span>
+                </h2>
+              </div>
+              <button type="button" id="btnHomeGoNextOrder"
+                class="shrink-0 inline-flex items-center gap-1 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs font-extrabold text-white bg-[#EA580C] hover:bg-[#D94E08] active:scale-[0.98] transition-all shadow-sm ring-1 ring-white/10 whitespace-nowrap">
+                <span>주문 입력</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- 총 주문 수량 -->
+            <div class="mt-4 flex items-center justify-between px-4 py-3 rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10">
+              <span class="text-xs font-bold text-slate-300">현재 접수된 총 주문</span>
+              <div class="flex items-baseline gap-1">
+                <span id="homeNextCount" class="text-2xl font-black text-white tabular-nums leading-none">0</span>
+                <span class="text-xs font-bold text-slate-400">개</span>
+              </div>
+            </div>
+
+            <!-- 작성 / 미작성 인원 -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs sm:text-[11px] font-extrabold text-emerald-300 whitespace-nowrap">작성 인원</span>
+                  <span id="homeNextOrderedCnt" class="px-2 py-0.5 rounded-md bg-emerald-400/15 text-[11px] font-black text-emerald-300 tabular-nums">0명</span>
+                </div>
+                <div id="homeNextOrderedList" class="mt-2.5 flex flex-wrap gap-1.5 sm:gap-1 max-h-24 sm:max-h-20 overflow-y-auto no-scrollbar"></div>
+              </div>
+              <div class="rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/10 p-3.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs sm:text-[11px] font-extrabold text-rose-300 whitespace-nowrap">미작성 인원</span>
+                  <span id="homeNextUnorderedCnt" class="px-2 py-0.5 rounded-md bg-rose-400/15 text-[11px] font-black text-rose-300 tabular-nums">0명</span>
+                </div>
+                <div id="homeNextUnorderedList" class="mt-2.5 flex flex-wrap gap-1.5 sm:gap-1 max-h-24 sm:max-h-20 overflow-y-auto no-scrollbar"></div>
+              </div>
+            </div>
+
+            <!-- 도시락 종류별 집계 -->
+            <div class="mt-4 pt-3.5 sm:pt-4 border-t border-white/10">
+              <div class="text-[11px] sm:text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-2.5">도시락 종류별 현황</div>
+              <div id="homeNextMenuPills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 오늘 / 다음날 식단표 미리보기 -->
+      <section class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 sm:pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] font-black tracking-[0.2em] uppercase text-dv">DAILY MENU</span>
+            <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">오늘 · 다음날 식단표 미리보기</h3>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="inline-flex bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
+              <button type="button" id="btnHomeMenuToday" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap">오늘</button>
+              <button type="button" id="btnHomeMenuNext" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap">다음날</button>
+            </div>
+            <button type="button" id="btnHomeGoFullMenu"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition whitespace-nowrap">
+              전체 식단표 →
+            </button>
+          </div>
+        </div>
+        <div id="homeMenuPreviewGrid" class="mt-3.5 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- 도시락 종류 & 단가 라인업 -->
+      <section class="bg-white/95 backdrop-blur rounded-2xl sm:rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <span class="text-[10px] font-black tracking-[0.2em] uppercase text-indigo-500">PRICE LINEUP</span>
+            <h3 class="text-[15px] sm:text-base font-black text-slate-900 tracking-tight mt-0.5">도시락 종류 및 단가</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-500">VAT 포함</span>
+        </div>
+        <div id="homePriceLineupGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: 주간 식단표 (준도시락 연동)                         -->
+    <!-- ======================================================= -->
+    <div id="view-menu" class="tab-panel hidden space-y-5">
+      <section class="bg-white/95 backdrop-blur rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card overflow-hidden">
+        <div class="hero-mesh-dark text-white px-5 sm:px-7 py-6 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-black tracking-[0.2em] uppercase text-orange-400">WEEKLY MENU</span>
+                <span id="weeklyMenuPeriodBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/10 text-white border border-white/15 backdrop-blur">12/14 ~ 12/18</span>
+                <span id="weeklyMenuUpdatedAt" class="text-[11px] font-medium text-slate-400"></span>
+              </div>
+              <h2 class="mt-2 text-lg sm:text-2xl font-black tracking-tight">준도시락 주간 식단표</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnRefreshWeeklyMenu"
+                class="admin-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition whitespace-nowrap disabled:opacity-50">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>메뉴 최신화</span>
+              </button>
+              <button type="button" id="btnEditWeeklyMenu"
+                class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 border border-white/15 hover:bg-white/20 transition whitespace-nowrap">
+                <span>직접 수정</span>
+              </button>
+              <button type="button" id="btnToggleLiveIframe"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-200 bg-white/10 border border-white/15 hover:bg-white/20 transition whitespace-nowrap">
+                <span>실시간 원문</span>
+              </button>
+              <a href="https://jundosirak.com/tablechart" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-[#EA580C] hover:bg-[#D94E08] transition shadow-sm ring-1 ring-white/10 whitespace-nowrap">
+                <span>준도시락 ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="menuDayFilterWrap" class="px-5 sm:px-7 pt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div id="weeklyMenuCards" class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+        <div id="liveIframeContainer" class="hidden p-5 sm:p-7 pt-0">
+          <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50">
+            <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+              <span class="font-semibold">https://jundosirak.com/tablechart</span>
+              <span class="text-[11px] text-slate-500">화면이 보이지 않으면 우측 상단 '준도시락 ↗'를 눌러주세요</span>
+            </div>
+            <iframe id="jundosirakIframe" src="about:blank" class="w-full h-[640px] bg-white" loading="lazy"></iframe>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: 일별 취합 요약                                    -->
+    <!-- ======================================================= -->
+    <div id="view-summary" class="tab-panel hidden space-y-5">
+      <section class="bg-white/95 backdrop-blur rounded-2xl px-4 sm:px-5 py-3.5 ring-1 ring-slate-900/[0.06] shadow-card flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-black text-slate-800 mr-1 whitespace-nowrap">단가표</span>
+        <div id="menuLegendContainer" class="flex flex-wrap items-center gap-1.5"></div>
+      </section>
+
+      <section class="bg-white/95 backdrop-blur rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card overflow-hidden">
+        <div class="px-5 sm:px-7 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-black tracking-[0.2em] uppercase text-dv">DAILY SUMMARY</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">일별 취합 요약</h2>
+          </div>
+
+          <div class="inline-flex items-center bg-slate-50 border border-slate-200/90 rounded-xl p-1 self-start sm:self-auto">
+            <button type="button" id="btnPrevDate" title="이전 날짜"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:shadow-2xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <select id="lunchDateSelect"
+              class="px-3 py-1 text-xs sm:text-sm font-black text-slate-900 bg-transparent focus:outline-none cursor-pointer"></select>
+            <button type="button" id="btnNextDate" title="다음 날짜"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:shadow-2xs transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="rounded-2xl p-5 border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-white">
+              <div class="text-[10px] font-extrabold text-indigo-500 uppercase tracking-[0.16em]">TOTAL ORDERS</div>
+              <div class="text-xs font-bold text-slate-600 mt-0.5">총 주문 수량</div>
+              <div class="mt-2.5 flex items-baseline gap-1">
+                <span id="kpiDailyCount" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
+                <span class="text-xs font-bold text-slate-500">개</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-5 hero-mesh-dark text-white shadow-elevated relative overflow-hidden">
+              <div class="relative z-10">
+                <div class="text-[10px] font-extrabold text-orange-400 uppercase tracking-[0.16em]">ESTIMATED COST</div>
+                <div class="text-xs font-bold text-slate-300 mt-0.5">일별 예상 금액</div>
+                <div class="mt-2.5">
+                  <span id="kpiDailyCost" class="text-3xl font-black bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent tabular-nums">₩0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl p-5 border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 via-white to-rose-50/40">
+              <div class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-[0.16em]">PARTICIPATION</div>
+              <div class="text-xs font-bold text-slate-600 mt-0.5">작성 / 미작성 인원</div>
+              <div class="mt-2.5 flex items-baseline gap-2">
+                <span id="kpiOrderedCount" class="text-2xl sm:text-3xl font-black text-emerald-600 tabular-nums">0명</span>
+                <span class="text-slate-300 font-bold text-lg">/</span>
+                <span id="kpiUnorderedCount" class="text-2xl sm:text-3xl font-black text-rose-500 tabular-nums">0명</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs sm:text-sm font-black text-slate-900">메뉴별 주문자 현황</h3>
+                <span class="text-[11px] font-semibold text-slate-400">자동 집계</span>
+              </div>
+              <div id="dailyMenuBreakdown" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl border border-rose-200/70 bg-rose-50/40 p-4 sm:p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs sm:text-sm font-black text-rose-900">미작성 인원</h3>
+                <span id="unorderedBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">0명</span>
+              </div>
+              <div id="dailyUnorderedList" class="flex flex-wrap gap-1.5 content-start"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TAB 4: 일별 주문 시트 (간편입력 + 전체 표 + 이름 검색)      -->
+    <!-- ======================================================= -->
+    <div id="view-sheet" class="tab-panel hidden space-y-4">
+      <section class="bg-white/95 backdrop-blur rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card overflow-hidden">
+        <div class="px-5 sm:px-7 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-black tracking-[0.2em] uppercase text-dv">ORDER SHEET</span>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">일별 주문 시트</h2>
+              <span id="sheetActiveDateBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-dv-light text-dv-dark border border-dv-border/60 whitespace-nowrap"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 본인 이름 빠른 검색창 -->
+            <div class="relative flex-1 sm:flex-initial min-w-[160px] sm:w-48">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" id="sheetMemberSearch" placeholder="본인 이름 검색..."
+                class="w-full pl-8 pr-7 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv transition" />
+              <button type="button" id="btnClearMemberSearch"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] flex items-center justify-center hover:bg-slate-300">✕</button>
+            </div>
+
+            <!-- 보기 모드 전환 -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl shrink-0">
+              <button type="button" id="btnSheetModeCard"
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap">간편입력</button>
+              <button type="button" id="btnSheetModeTable"
+                class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap">전체 표</button>
+            </div>
+
+            <!-- 팀원 추가 (관리자 전용) -->
+            <form id="addMemberForm" class="admin-only hidden flex items-center gap-1.5">
+              <input type="text" id="newMemberName" placeholder="새 팀원 이름"
+                class="w-28 sm:w-32 px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv" />
+              <button type="submit"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition whitespace-nowrap">
+                + 추가
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- MODE 1: 날짜별 간편입력 -->
+        <div id="sheetCardView" class="p-4 sm:p-6 space-y-4">
+          <div id="sheetDateChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="sheetMemberCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- MODE 2: 전체 시트 표 -->
+        <div id="sheetTableView" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="lunchSheetHead"></thead>
+            <tbody id="lunchSheetBody" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- TAB 5: 월 인원별 도시락 정산표                           -->
+    <!-- ======================================================= -->
+    <div id="view-settlement" class="tab-panel hidden">
+      <section class="bg-white/95 backdrop-blur rounded-3xl ring-1 ring-slate-900/[0.06] shadow-card overflow-hidden">
+        <div class="px-5 sm:px-7 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-black tracking-[0.2em] uppercase text-dv">MONTHLY SETTLEMENT</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">월 인원별 도시락 정산표</h2>
+          </div>
+          <div class="inline-flex items-center justify-between sm:justify-start gap-3 px-5 py-3 rounded-2xl hero-mesh-dark text-white shadow-elevated">
+            <span class="text-xs font-bold text-slate-300">월 전체 총비용</span>
+            <span id="monthlyGrandTotalBadge" class="text-lg sm:text-xl font-black bg-gradient-to-r from-orange-300 to-amber-200 bg-clip-text text-transparent tabular-nums">₩0</span>
+          </div>
+        </div>
+
+        <!-- PC/태블릿: 정산 테이블 -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead id="settlementHead"></thead>
+            <tbody id="settlementBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="settlementFoot" class="bg-slate-50 font-bold border-t-2 border-slate-200"></tfoot>
+          </table>
+        </div>
+
+        <!-- 모바일(MO): 인원별 정산 카드 리스트 -->
+        <div id="mobileSettlementCards" class="md:hidden p-4 space-y-2.5 bg-slate-50/50"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE FLOATING BOTTOM NAVIGATION DOCK                    -->
+  <!-- ========================================================= -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-2.5 pt-1 pointer-events-none safe-pb">
+    <div class="pointer-events-auto max-w-md mx-auto glass-surface rounded-2xl border border-slate-200/85 shadow-elevated grid grid-cols-5 p-1.5 gap-1">
+      <button type="button" data-tab="home" class="mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>홈</span>
+      </button>
+      <button type="button" data-tab="menu" class="mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>식단표</span>
+      </button>
+      <button type="button" data-tab="summary" class="mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>일별취합</span>
+      </button>
+      <button type="button" data-tab="sheet" class="mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>주문시트</span>
+      </button>
+      <button type="button" data-tab="settlement" class="mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span>월정산</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE ADMIN ACTION DRAWER (BOTTOM SHEET)                 -->
+  <!-- ========================================================= -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="animate-sheet-up bg-white w-full max-w-lg rounded-t-3xl p-5 pb-8 space-y-3 shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-2"></div>
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="text-sm font-black text-slate-900">관리자 메뉴</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-sm px-2 py-1">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnDrawerPull"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80">
+          시트에서 불러오기
+        </button>
+        <button type="button" id="btnDrawerPush"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-white bg-dv">
+          시트로 저장하기
+        </button>
+        <button type="button" id="btnDrawerAddMonth"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-dv-dark bg-dv-light border border-dv-border/70">
+          + 다음달 시트 생성
+        </button>
+        <button type="button" id="btnDrawerDeleteMonth"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200/80">
+          현재 월 시트 삭제
+        </button>
+        <button type="button" id="btnDrawerSheetModal"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-slate-700 bg-slate-100">
+          연동 및 PIN 설정
+        </button>
+        <button type="button" id="btnDrawerCsv"
+          class="px-3.5 py-3 rounded-2xl text-xs font-bold text-slate-700 bg-slate-100">
+          CSV 내보내기
+        </button>
+      </div>
+      <button type="button" id="btnDrawerReset"
+        class="w-full py-2.5 rounded-2xl text-xs font-bold text-rose-600 bg-rose-50/70 border border-rose-200/60">
+        브라우저 데이터 초기화
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 관리자 PIN 입력                                   -->
+  <!-- ========================================================= -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="animate-modal bg-white rounded-3xl shadow-2xl w-full max-w-xs border border-slate-200/80 overflow-hidden">
+      <div class="p-6 text-center">
+        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-orange-400 mx-auto flex items-center justify-center mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-black text-slate-900">관리자 인증</h3>
+        <p class="mt-1 text-xs text-slate-500">관리자 PIN을 입력하세요</p>
+        <form id="adminPinForm" class="mt-4 space-y-3">
+          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="10" placeholder="PIN 입력"
+            class="w-full px-4 py-2.5 rounded-xl text-center text-base font-black tracking-[0.3em] border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/40 focus:border-dv" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="close-modal py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
+            <button type="submit" class="py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800">잠금 해제</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 구글 시트 연동 & PIN 변경 설정                     -->
+  <!-- ========================================================= -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="animate-modal bg-white rounded-3xl shadow-2xl w-full max-w-lg border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <h3 class="text-base font-black text-slate-900">구글 시트 연동 &amp; 관리자 설정</h3>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div>
+          <label for="gasUrlInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">Google Apps Script 웹 앱 URL</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv" />
+          <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <button type="button" id="btnModalPull"
+              class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition">
+              시트에서 불러오기
+            </button>
+            <button type="button" id="btnModalPush"
+              class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-white bg-dv hover:bg-dv-dark transition">
+              현재 월 시트로 저장
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <label for="newAdminPinInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">관리자 PIN 변경 (선택)</label>
+          <div class="flex gap-2">
+            <input type="password" id="newAdminPinInput" inputmode="numeric" maxlength="10" placeholder="새 PIN 입력 (4자리 이상 권장)"
+              class="flex-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv" />
+            <button type="button" id="btnChangePin"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition whitespace-nowrap">
+              PIN 변경
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/70">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">닫기</button>
+        <button type="button" id="btnSaveGasUrl" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800">URL 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: 확인 대화상자                                     -->
+  <!-- ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="animate-modal bg-white rounded-3xl shadow-2xl w-full max-w-sm border border-slate-200/80 overflow-hidden">
+      <div class="p-5">
+        <h3 id="confirmTitle" class="text-base font-black text-slate-900">확인</h3>
+        <p id="confirmMessage" class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed break-keep"></p>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/70">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
+        <button type="button" id="btnConfirmOk" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: 주간 식단표 직접 수정                             -->
+  <!-- ========================================================= -->
+  <div id="menuEditModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="animate-modal bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col border border-slate-200/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-dv"></span>
+          <h3 class="text-base font-black text-slate-900">주간 식단표 직접 수정</h3>
+        </div>
+        <button type="button" class="close-modal p-1 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-emerald-800">준도시락 페이지 복사 → 자동 채우기</span>
+            <button type="button" id="btnAutoParsePaste"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+              자동 분석 적용
+            </button>
+          </div>
+          <textarea id="pasteMenuText" rows="3"
+            placeholder="준도시락 식단표 페이지에서 전체 복사(Ctrl+A → Ctrl+C) 후 붙여넣고 [자동 분석 적용]을 누르세요."
+            class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400/40"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">주차 기간 표시</label>
+            <input type="text" id="editMenuPeriod" placeholder="예: 12/21 ~ 12/25"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">월~금 날짜 (쉼표 구분)</label>
+            <input type="text" id="editMenuDates" placeholder="예: 12/21, 12/22, 12/23, 12/24, 12/25"
+              class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-dv/30 focus:border-dv" />
+          </div>
+        </div>
+        <div id="editMenuFields" class="space-y-4"></div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0 bg-slate-50/70">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
+        <button type="button" id="btnSaveWeeklyMenuEdit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-dv hover:bg-dv-dark">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT                                                -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================
+      // 1. CONSTANTS & STORAGE KEYS
+      // =======================================================
+      const STORAGE_KEY = 'dv_lunch_dashboard_v2';
+      const GAS_URL_KEY = 'dv_lunch_gas_url_v2';
+      const MENU_STORAGE_KEY = 'dv_lunch_weekly_menu_v1';
+      const ADMIN_PIN_KEY = 'dv_lunch_admin_pin_v2';
+      const ADMIN_SESSION_KEY = 'dv_lunch_admin_unlocked_v1';
+      const THEME_KEY = 'dv_lunch_theme_v1';
+      const DEFAULT_ADMIN_PIN = '0610';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzSMnsCkxFGGXBXon_3jkrXmkJyZABqLkGU4JZrq4kg8EhNj_RDs81dOHOwLIeJNz0j/exec';
+
+      const MENU_LIST = [
+        { name: '뜨근 한식', price: 8250, dot: 'bg-orange-500', bar: 'from-orange-500 to-amber-400', badge: 'bg-orange-50 text-orange-700 border-orange-200', cell: 'bg-orange-50/90 text-orange-800 border-orange-200/80' },
+        { name: '뜨끈 일품', price: 8250, dot: 'bg-rose-500', bar: 'from-rose-500 to-pink-400', badge: 'bg-rose-50 text-rose-700 border-rose-200', cell: 'bg-rose-50/90 text-rose-800 border-rose-200/80' },
+        { name: '뜨끈 덮밥', price: 7150, dot: 'bg-amber-500', bar: 'from-amber-500 to-yellow-400', badge: 'bg-amber-50 text-amber-700 border-amber-200', cell: 'bg-amber-50/90 text-amber-800 border-amber-200/80' },
+        { name: '프리미엄', price: 7700, dot: 'bg-purple-500', bar: 'from-purple-500 to-indigo-400', badge: 'bg-purple-50 text-purple-700 border-purple-200', cell: 'bg-purple-50/90 text-purple-800 border-purple-200/80' },
+        { name: '샌드위치', price: 6600, dot: 'bg-emerald-500', bar: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', cell: 'bg-emerald-50/90 text-emerald-800 border-emerald-200/80' },
+        { name: '파스타', price: 7700, dot: 'bg-sky-500', bar: 'from-sky-500 to-blue-400', badge: 'bg-sky-50 text-sky-700 border-sky-200', cell: 'bg-sky-50/90 text-sky-800 border-sky-200/80' },
+        { name: '샐러드', price: 7150, dot: 'bg-lime-500', bar: 'from-lime-500 to-emerald-400', badge: 'bg-lime-50 text-lime-700 border-lime-200', cell: 'bg-lime-50/90 text-lime-800 border-lime-200/80' },
+        { name: '유부초밥', price: 7150, dot: 'bg-yellow-500', bar: 'from-yellow-500 to-amber-400', badge: 'bg-yellow-50 text-yellow-700 border-yellow-200', cell: 'bg-yellow-50/90 text-yellow-800 border-yellow-200/80' }
+      ];
+
+      const MENU_MAP = {};
+      MENU_LIST.forEach(m => { MENU_MAP[m.name] = m; });
+
+      const WEEKLY_MENU_DAYS = [
+        { key: '월', label: '월요일 (12/14)', date: '12/14' },
+        { key: '화', label: '화요일 (12/15)', date: '12/15' },
+        { key: '수', label: '수요일 (12/16)', date: '12/16' },
+        { key: '목', label: '목요일 (12/17)', date: '12/17' },
+        { key: '금', label: '금요일 (12/18)', date: '12/18' }
+      ];
+
+      const WEEKLY_MENU_DATA = [
+        {
+          category: '뜨근 한식',
+          title: '뜨끈 한식 도시락',
+          price: 8250,
+          days: {
+            월: { main: '함박스테이크', sub: '고추장어묵볶음 / 팝콘치킨강정 / 배추김치 / 돼지고추장찌개' },
+            화: { main: '돼지고기김치찜', sub: '매콤감자조림 / 푸실리샐러드 / 깍두기 / 무청시래기된장국' },
+            수: { main: '안동찜닭', sub: '콩나물부추무침 / 미니해쉬브라운 / 배추김치 / 경상도식소고기국' },
+            목: { main: '오리야채볶음', sub: '메추리알곤약버섯조림 / 만두강정 / 배추김치 / 오징어무국' },
+            금: { main: '매콤간장소불고기', sub: '다시마무채무침 / 고기경단 / 깍두기 / 김치콩나물국' }
+          }
+        },
+        {
+          category: '뜨끈 일품',
+          title: '뜨끈 일품 도시락',
+          price: 8250,
+          note: '일품도시락은 메인을 제외한 반찬이 변동될 수 있습니다.',
+          days: {
+            월: { main: '김치나베돈까스' },
+            화: { main: '얼큰순대국' },
+            수: { main: '소고기버섯전골' },
+            목: { main: '돈육짬뽕 + 중화볶음밥' },
+            금: { main: '닭고기온면' }
+          }
+        },
+        {
+          category: '뜨끈 덮밥',
+          title: '뜨끈 덮밥',
+          price: 7150,
+          days: {
+            월: { main: '소갈비찜덮밥' },
+            화: { main: '중화비빔밥 + 계란후라이' },
+            수: { main: '오삼불고기덮밥' },
+            목: { main: '치즈닭갈비덮밥' },
+            금: { main: '김치삼겹덮밥' }
+          }
+        },
+        {
+          category: '유부초밥',
+          title: '유부초밥 도시락',
+          price: 7150,
+          note: '함께 제공되는 컵라면은 수량에 따라 랜덤 배송될 수 있습니다.',
+          days: {
+            월: { main: '소고기간장 유부초밥 + 튀김우동(작은컵)' },
+            화: { main: '계란볶음 유부초밥 + 통새우살카츠' },
+            수: { main: '닭가슴살간장 유부초밥 + 새우탕(작은컵)' },
+            목: { main: '돈민찌 유부초밥 + 블루베리모닝빵' },
+            금: { main: '햄야채 유부초밥 + 육개장사발면' }
+          }
+        },
+        {
+          category: '샐러드',
+          title: '샐러드 도시락',
+          price: 7150,
+          days: {
+            월: { main: '케이준치킨샐러드' },
+            화: { main: '단호블루크림치즈샐러드' },
+            수: { main: '로스트닭다리샐러드' },
+            목: { main: '우삼겹메밀면샐러드' },
+            금: { main: '단호박오리구이샐러드' }
+          }
+        },
+        {
+          category: '샌드위치',
+          title: '샌드위치 도시락',
+          price: 6600,
+          days: {
+            월: { main: '훈제닭가슴살 샌드위치' },
+            화: { main: '통통새우 샌드위치' },
+            수: { main: '빠삭떡갈비 샌드위치' },
+            목: { main: '피타포케&크래미 샌드위치' },
+            금: { main: '에그포테이토 샌드위치(모닝빵)' }
+          }
+        },
+        {
+          category: '파스타',
+          title: '파스타 도시락',
+          price: 7700,
+          days: {
+            월: { main: '로제베이컨푸실리' },
+            화: { main: '새우크림파스타' },
+            수: { main: '매콤우삼겹토마토파스타' },
+            목: { main: '소불고기버섯크림파스타' },
+            금: { main: '매콤마라크림치킨파스타' }
+          }
+        }
+      ];
+
+      // =======================================================
+      // 2. DEFAULT LUNCH DATA (DV_도시락 정산 12월 & 11월)
+      // =======================================================
+      function getDefaultLunchData() {
+        const decDates = [
+          '12/1','12/2','12/3','12/4','12/7','12/8','12/9','12/10','12/11',
+          '12/14','12/15','12/16','12/17','12/18','12/21','12/22','12/23','12/24','12/25',
+          '12/28','12/29','12/30','12/31'
+        ];
+        const decActiveDays = ['12/1','12/2','12/3','12/4','12/7','12/8','12/9','12/10','12/14','12/15','12/16','12/17','12/18'];
+        const fillMap = (days, menu) => {
+          const obj = {};
+          days.forEach(d => { obj[d] = menu; });
+          return obj;
+        };
+
+        const decOrders = {
+          '영재': fillMap(decActiveDays, '뜨근 한식'),
+          '창훈': { ...fillMap(decActiveDays, '뜨근 한식'), '12/4': '뜨끈 일품', '12/8': '뜨끈 일품' },
+          '준영': { ...fillMap(decActiveDays, '뜨근 한식'), '12/8': '뜨끈 일품' },
+          '태호': fillMap(decActiveDays, '뜨근 한식'),
+          '호경': { '12/8': '뜨끈 일품' },
+          '설아': { '12/3': '뜨끈 일품', '12/4': '뜨끈 일품', '12/7': '뜨끈 일품', '12/8': '뜨근 한식', '12/14': '뜨근 한식' },
+          '효빈': { '12/8': '뜨근 한식' },
+          '예진': {},
+          '희도': {},
+          '동은': { '12/8': '뜨끈 일품' },
+          '다은': {},
+          '가린': {},
+          '예슬': {},
+          '창도': { '12/8': '뜨근 한식' }
+        };
+
+        const novDates = [
+          '11/2','11/3','11/4','11/5','11/6','11/9','11/10','11/11','11/12','11/13',
+          '11/16','11/17','11/18','11/19','11/20','11/23','11/24','11/25','11/26','11/27','11/30'
+        ];
+
+        const novOrders = {
+          '영재': {
+            '11/11':'뜨끈 일품','11/12':'뜨끈 일품','11/13':'뜨끈 일품','11/16':'뜨끈 일품','11/17':'뜨끈 일품','11/18':'뜨끈 일품',
+            '11/19':'뜨근 한식','11/20':'뜨근 한식','11/23':'뜨근 한식','11/24':'뜨근 한식','11/25':'뜨근 한식','11/26':'뜨근 한식','11/27':'뜨근 한식','11/30':'뜨근 한식'
+          },
+          '창훈': {
+            '11/11':'뜨끈 일품','11/12':'뜨끈 일품','11/16':'뜨끈 일품','11/17':'뜨끈 일품',
+            '11/18':'뜨근 한식','11/19':'뜨근 한식','11/20':'샌드위치','11/23':'뜨근 한식','11/24':'뜨근 한식','11/30':'뜨근 한식'
+          },
+          '준영': {
+            '11/11':'프리미엄','11/12':'뜨끈 덮밥','11/13':'뜨끈 일품','11/16':'뜨끈 일품','11/17':'뜨끈 일품','11/18':'뜨끈 일품',
+            '11/19':'뜨근 한식','11/20':'뜨끈 일품','11/23':'뜨근 한식','11/24':'뜨근 한식','11/25':'뜨근 한식','11/26':'뜨근 한식','11/27':'뜨근 한식','11/30':'뜨근 한식'
+          },
+          '태호': {
+            '11/11':'뜨끈 일품','11/12':'뜨근 한식','11/13':'뜨근 한식','11/17':'뜨근 한식','11/18':'뜨근 한식','11/19':'뜨근 한식',
+            '11/20':'뜨근 한식','11/23':'뜨근 한식','11/24':'뜨근 한식','11/25':'뜨근 한식','11/26':'뜨근 한식','11/27':'뜨근 한식','11/30':'뜨근 한식'
+          },
+          '호경': { '11/12':'뜨끈 일품', '11/20':'뜨끈 덮밥' },
+          '설아': {
+            '11/12':'파스타','11/13':'유부초밥','11/16':'뜨끈 덮밥','11/17':'뜨끈 일품','11/19':'파스타',
+            '11/20':'뜨근 한식','11/23':'뜨끈 일품','11/24':'유부초밥','11/25':'뜨끈 일품','11/27':'뜨끈 일품'
+          },
+          '예진': { '11/13':'뜨끈 덮밥' },
+          '희도': { '11/11':'뜨끈 일품', '11/24':'뜨근 한식' },
+          '다은': { '11/13':'파스타' },
+          '가린': { '11/18':'유부초밥', '11/27':'유부초밥' },
+          '예슬': {},
+          '창도': {}
+        };
+
+        return {
+          '12월': {
+            dates: decDates,
+            members: ['영재','창훈','준영','태호','호경','설아','효빈','예진','희도','동은','다은','가린','예슬','창도'],
+            orders: decOrders
+          },
+          '11월': {
+            dates: novDates,
+            members: ['영재','창훈','준영','태호','호경','설아','예진','희도','다은','가린','예슬','창도'],
+            orders: novOrders
+          }
+        };
+      }
+
+      // =======================================================
+      // 3. STATE & UTILITIES
+      // =======================================================
+      let lunchData = {};
+      let weeklyMenuState = null;
+      let activeMonth = '12월';
+      let selectedDate = '12/14';
+      let activeTab = 'home';
+      let homeMenuDayMode = 'today'; // 'today' | 'next'
+      let selectedMenuDay = 'ALL';
+      let sheetViewMode = window.innerWidth < 1024 ? 'card' : 'table';
+      let sheetSearchQuery = '';
+      let showLiveIframe = false;
+      let gasUrl = DEFAULT_GAS_URL;
+      let isAdmin = false;
+      let confirmCallback = null;
+      let isSyncing = false;
+      let syncTimer = null;
+      let autoPullTimer = null;
+      let pendingEdits = {};
+      let needsFullPushMonth = null;
+      let lastPullAt = 0;
+
+      function getNowTimeLabel() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function setLiveSyncStatus(state, label) {
+        const dot = document.getElementById('liveSyncDot');
+        const text = document.getElementById('liveSyncText');
+        if (!dot || !text) return;
+        if (state === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+          text.textContent = label || '저장중...';
+        } else if (state === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          text.textContent = label || '동기화 오류';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          text.textContent = label || '동기화됨';
+        }
+      }
+
+      function getDefaultWeeklyMenuState() {
+        return {
+          period: '12/14 ~ 12/18',
+          updatedAt: '',
+          days: JSON.parse(JSON.stringify(WEEKLY_MENU_DAYS)),
+          items: JSON.parse(JSON.stringify(WEEKLY_MENU_DATA))
+        };
+      }
+
+      function getAdminPin() {
+        try { return localStorage.getItem(ADMIN_PIN_KEY) || DEFAULT_ADMIN_PIN; }
+        catch (e) { return DEFAULT_ADMIN_PIN; }
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        const sun = document.getElementById('themeIconSun');
+        const moon = document.getElementById('themeIconMoon');
+        const btn = document.getElementById('btnThemeToggle');
+        if (sun && moon) {
+          sun.classList.toggle('hidden', !isDark);
+          moon.classList.toggle('hidden', isDark);
+        }
+        if (btn) {
+          btn.title = isDark ? '밝은 모드로 전환' : '다크 모드로 전환';
+        }
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isDark ? '#090E1A' : '#FFFFFF');
+        }
+      }
+
+      function initTheme() {
+        let saved = 'light';
+        try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+        applyTheme(saved);
+      }
+
+      function updateAdminUI() {
+        document.querySelectorAll('.admin-only').forEach(el => {
+          el.classList.toggle('hidden', !isAdmin);
+        });
+        const btn = document.getElementById('btnAdminToggle');
+        const label = document.getElementById('adminToggleLabel');
+        const icon = document.getElementById('adminLockIcon');
+        if (btn && label && icon) {
+          if (isAdmin) {
+            btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border border-dv-border/70 bg-dv-light text-dv-dark transition whitespace-nowrap';
+            label.textContent = '관리자 해제';
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />';
+          } else {
+            btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition whitespace-nowrap';
+            label.textContent = '관리자';
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />';
+          }
+        }
+      }
+
+      function saveWeeklyMenuState() {
+        try { localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(weeklyMenuState)); } catch (e) {}
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lunchData)); } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          lunchData = saved ? JSON.parse(saved) : getDefaultLunchData();
+          const savedUrl = localStorage.getItem(GAS_URL_KEY);
+          gasUrl = savedUrl !== null ? savedUrl : DEFAULT_GAS_URL;
+          const savedMenu = localStorage.getItem(MENU_STORAGE_KEY);
+          weeklyMenuState = savedMenu ? JSON.parse(savedMenu) : getDefaultWeeklyMenuState();
+          isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+        } catch (e) {
+          lunchData = getDefaultLunchData();
+          gasUrl = DEFAULT_GAS_URL;
+          weeklyMenuState = getDefaultWeeklyMenuState();
+          isAdmin = false;
+        }
+        const months = Object.keys(lunchData);
+        if (!months.includes(activeMonth) && months.length > 0) {
+          activeMonth = months[0];
+        }
+        ensureValidSelectedDate();
+        updateAdminUI();
+      }
+
+      function parseMonthKey(key) {
+        const ym = String(key).match(/(\d{2,4})년\s*(\d{1,2})월/);
+        if (ym) {
+          const y = Number(ym[1]) < 100 ? 2000 + Number(ym[1]) : Number(ym[1]);
+          return { year: y, month: Number(ym[2]) };
+        }
+        const mOnly = String(key).match(/(\d{1,2})월/);
+        if (mOnly) {
+          return { year: new Date().getFullYear(), month: Number(mOnly[1]) };
+        }
+        return null;
+      }
+
+      function getWeekdaysForMonth(year, month) {
+        const dates = [];
+        const daysInMonth = new Date(year, month, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dow = new Date(year, month - 1, d).getDay();
+          if (dow !== 0 && dow !== 6) {
+            dates.push(`${month}/${d}`);
+          }
+        }
+        return dates;
+      }
+
+      function getWeekdayNameFromLabel(dateStr) {
+        const m = String(dateStr || '').match(/^(\d{1,2})\/(\d{1,2})/);
+        if (!m) return '';
+        const parsed = parseMonthKey(activeMonth);
+        const year = parsed ? parsed.year : new Date().getFullYear();
+        const dt = new Date(year, Number(m[1]) - 1, Number(m[2]));
+        if (isNaN(dt.getTime())) return '';
+        return ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
+      }
+
+      function getTodayAndNextDates() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj || !monthObj.dates || monthObj.dates.length === 0) {
+          return { todayDate: '', nextDate: '' };
+        }
+        const dates = monthObj.dates;
+        const now = new Date();
+        const realTodayStr = `${now.getMonth() + 1}/${now.getDate()}`;
+        let todayIdx = dates.indexOf(realTodayStr);
+
+        if (todayIdx === -1) {
+          const nowM = now.getMonth() + 1;
+          const nowD = now.getDate();
+          const parsedM = parseMonthKey(activeMonth);
+          if (parsedM && parsedM.month === nowM) {
+            todayIdx = dates.findIndex(d => {
+              const parts = d.split('/');
+              return Number(parts[1]) >= nowD;
+            });
+          }
+          if (todayIdx === -1) {
+            for (let i = dates.length - 1; i >= 0; i--) {
+              const d = dates[i];
+              if (monthObj.members.some(mem => monthObj.orders[mem] && monthObj.orders[mem][d])) {
+                todayIdx = i;
+                break;
+              }
+            }
+          }
+          if (todayIdx === -1) todayIdx = 0;
+        }
+
+        const todayDate = dates[todayIdx];
+        const nextDate = dates[Math.min(todayIdx + 1, dates.length - 1)];
+        return { todayDate, nextDate };
+      }
+
+      function ensureValidSelectedDate() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj || !monthObj.dates || monthObj.dates.length === 0) return;
+        if (!monthObj.dates.includes(selectedDate)) {
+          const { nextDate } = getTodayAndNextDates();
+          selectedDate = nextDate || monthObj.dates[0];
+        }
+      }
+
+      function parseMonthKey(key, baseYear = new Date().getFullYear()) {
+        const ym = String(key).match(/(\d{2,4})년\s*(\d{1,2})월/);
+        if (ym) {
+          const y = Number(ym[1]) < 100 ? 2000 + Number(ym[1]) : Number(ym[1]);
+          return { year: y, month: Number(ym[2]) };
+        }
+        const mOnly = String(key).match(/(\d{1,2})월/);
+        if (mOnly) {
+          return { year: baseYear, month: Number(mOnly[1]) };
+        }
+        return null;
+      }
+
+      function getOrderedMonthEntries() {
+        const keys = Object.keys(lunchData);
+        if (keys.length === 0) return [];
+        const rawParsed = keys.map(k => ({ key: k, parsed: parseMonthKey(k) }));
+        const hasLateYear = rawParsed.some(item => item.parsed && !/\d{2,4}년/.test(item.key) && item.parsed.month >= 10);
+        const curYear = new Date().getFullYear();
+
+        return rawParsed.map(({ key, parsed }) => {
+          if (!parsed) return { key, year: curYear, month: 0, orderVal: -1 };
+          let y = parsed.year;
+          if (!/\d{2,4}년/.test(key) && hasLateYear && parsed.month <= 6) {
+            y = curYear + 1;
+          }
+          return { key, year: y, month: parsed.month, orderVal: y * 12 + parsed.month };
+        });
+      }
+
+      function addNextMonthSheet() {
+        const entries = getOrderedMonthEntries();
+        let latest = { key: activeMonth, year: new Date().getFullYear(), month: new Date().getMonth() + 1, orderVal: -1 };
+        entries.forEach(item => {
+          if (item.orderVal > latest.orderVal) {
+            latest = item;
+          }
+        });
+
+        let nextYear = latest.year;
+        let nextMonth = latest.month + 1;
+        if (nextMonth > 12) {
+          nextMonth = 1;
+          nextYear += 1;
+        }
+
+        let newKey = `${nextMonth}월`;
+        if (lunchData[newKey]) {
+          newKey = `${String(nextYear).slice(-2)}년 ${nextMonth}월`;
+        }
+        if (lunchData[newKey]) {
+          showToast(`${newKey} 시트가 이미 존재합니다.`, 'error');
+          return;
+        }
+
+        const prevObj = lunchData[latest.key] || lunchData[activeMonth];
+        const members = prevObj && prevObj.members ? [...prevObj.members] : [];
+        const orders = {};
+        members.forEach(m => { orders[m] = {}; });
+
+        const nextDates = getWeekdaysForMonth(nextYear, nextMonth);
+        const newEntry = {};
+        newEntry[newKey] = { dates: nextDates, members, orders };
+        lunchData = Object.assign(newEntry, lunchData);
+
+        activeMonth = newKey;
+        selectedDate = nextDates[0] || '';
+        needsFullPushMonth = newKey;
+        saveState();
+        renderAll();
+        scheduleAutoSync();
+        showToast(`${newKey} 시트(평일 ${nextDates.length}일)가 생성되어 구글 시트에 동기화됩니다.`);
+      }
+
+      function deleteCurrentMonthSheet() {
+        const months = Object.keys(lunchData);
+        if (months.length <= 1) {
+          showToast('최소 1개 이상의 월 시트는 유지되어야 합니다.', 'error');
+          return;
+        }
+        const target = activeMonth;
+        openConfirm(
+          '월 시트 삭제',
+          `[${target}] 시트를 대시보드에서 삭제할까요? (구글 시트 원본 탭은 삭제되지 않고 보존됩니다.)`,
+          () => {
+            delete lunchData[target];
+            const remaining = Object.keys(lunchData);
+            activeMonth = remaining[0];
+            ensureValidSelectedDate();
+            saveState();
+            renderAll();
+            showToast(`${target} 시트가 삭제되었습니다.`);
+          }
+        );
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatKRW(num) {
+        return '₩' + Number(num || 0).toLocaleString('ko-KR');
+      }
+
+      function normalizeDateLabel(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^\d{1,2}\/\d{1,2}/.test(s)) return s;
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          return `${parsed.getMonth() + 1}/${parsed.getDate()}`;
+        }
+        return s;
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        const colorClass = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl ${colorClass} transition-all duration-200 max-w-xs sm:max-w-sm break-keep`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeAllModals() {
+        document.getElementById('sheetModal').classList.add('hidden');
+        document.getElementById('confirmModal').classList.add('hidden');
+        document.getElementById('menuEditModal').classList.add('hidden');
+        document.getElementById('adminPinModal').classList.add('hidden');
+        document.getElementById('mobileDrawer').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function updateSheetStatusDot() {
+        const dot = document.getElementById('sheetStatusDot');
+        if (!dot) return;
+        dot.className = gasUrl
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-500'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-300';
+      }
+
+      // =======================================================
+      // 4. GOOGLE SHEETS SYNC (REALTIME AUTO-MERGE & FULL PUSH)
+      // =======================================================
+      function recordCellEdit(monthKey, member, date, menu) {
+        if (!pendingEdits[monthKey]) pendingEdits[monthKey] = {};
+        if (!pendingEdits[monthKey][member]) pendingEdits[monthKey][member] = {};
+        pendingEdits[monthKey][member][date] = menu;
+      }
+
+      function hasPendingChanges() {
+        return Boolean(needsFullPushMonth) || Object.keys(pendingEdits).length > 0;
+      }
+
+      function scheduleAutoSync() {
+        if (!gasUrl) return;
+        setLiveSyncStatus('syncing', '저장 대기...');
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          flushPendingEdits();
+        }, 450);
+      }
+
+      async function fetchRemoteSheetRaw(url) {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=get&_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let remote;
+        try {
+          remote = JSON.parse(text);
+        } catch (_) {
+          throw new Error('JSON 응답 아님 (Apps Script 웹 앱 권한 확인 필요)');
+        }
+        if (remote && remote.status === 'error') {
+          throw new Error(remote.message || '시트 스크립트 오류');
+        }
+        const remoteMonths = Object.keys(remote || {}).filter(k => remote[k] && Array.isArray(remote[k].dates));
+        const normalized = {};
+        remoteMonths.forEach(mKey => {
+          const m = remote[mKey];
+          const rawDateMap = {};
+          const cleanDates = m.dates.map(rawD => {
+            const label = normalizeDateLabel(rawD);
+            rawDateMap[label] = rawD;
+            return label;
+          });
+          const cleanOrders = {};
+          (m.members || []).forEach(member => {
+            cleanOrders[member] = {};
+            const srcOrders = (m.orders && m.orders[member]) || {};
+            cleanDates.forEach((label, idx) => {
+              const rawKey = m.dates[idx];
+              const val = srcOrders[rawKey] || srcOrders[label] || '';
+              if (val) cleanOrders[member][label] = val;
+            });
+          });
+          normalized[mKey] = {
+            dates: cleanDates,
+            rawDateMap,
+            members: m.members || [],
+            orders: cleanOrders
+          };
+        });
+        return normalized;
+      }
+
+      async function postMonthToSheet(url, monthKey, monthObj) {
+        const rawMap = monthObj.rawDateMap || {};
+        const payloadOrders = {};
+        monthObj.members.forEach(member => {
+          payloadOrders[member] = {};
+          const mOrders = monthObj.orders[member] || {};
+          monthObj.dates.forEach(d => {
+            const targetKey = rawMap[d] || d;
+            payloadOrders[member][targetKey] = mOrders[d] || '';
+          });
+        });
+
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            month: monthKey,
+            dates: monthObj.dates,
+            members: monthObj.members,
+            orders: payloadOrders
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (_) {
+          throw new Error('시트 응답 형식 오류');
+        }
+        return json;
+      }
+
+      async function flushPendingEdits() {
+        if (!gasUrl || isSyncing || !hasPendingChanges()) return;
+        isSyncing = true;
+        setLiveSyncStatus('syncing', '저장중...');
+
+        const editsSnapshot = pendingEdits;
+        pendingEdits = {};
+        const fullMonth = needsFullPushMonth;
+        needsFullPushMonth = null;
+
+        try {
+          const remoteData = await fetchRemoteSheetRaw(gasUrl);
+          if (Object.keys(remoteData).length > 0) {
+            Object.keys(remoteData).forEach(mKey => {
+              if (mKey !== fullMonth) {
+                lunchData[mKey] = remoteData[mKey];
+              }
+            });
+          }
+
+          const monthsToPush = new Set(Object.keys(editsSnapshot));
+          if (fullMonth && lunchData[fullMonth]) {
+            monthsToPush.add(fullMonth);
+          }
+
+          Object.keys(editsSnapshot).forEach(mKey => {
+            if (!lunchData[mKey]) return;
+            const mObj = lunchData[mKey];
+            const memberEdits = editsSnapshot[mKey];
+            Object.keys(memberEdits).forEach(member => {
+              if (!mObj.members.includes(member)) mObj.members.push(member);
+              if (!mObj.orders[member]) mObj.orders[member] = {};
+              Object.keys(memberEdits[member]).forEach(date => {
+                const val = memberEdits[member][date];
+                if (val) mObj.orders[member][date] = val;
+                else delete mObj.orders[member][date];
+              });
+            });
+          });
+
+          for (const mKey of monthsToPush) {
+            if (!lunchData[mKey]) continue;
+            const json = await postMonthToSheet(gasUrl, mKey, lunchData[mKey]);
+            if (!json || json.status !== 'ok') {
+              throw new Error((json && json.message) || '시트 저장 실패');
+            }
+          }
+
+          lastPullAt = Date.now();
+          saveState();
+          renderAll();
+          setLiveSyncStatus('synced', `저장됨 ${getNowTimeLabel()}`);
+        } catch (err) {
+          console.error('[Auto Sync Error]', err);
+          Object.keys(editsSnapshot).forEach(mKey => {
+            Object.keys(editsSnapshot[mKey]).forEach(mem => {
+              Object.keys(editsSnapshot[mKey][mem]).forEach(d => {
+                if (!pendingEdits[mKey]?.[mem]?.hasOwnProperty(d)) {
+                  recordCellEdit(mKey, mem, d, editsSnapshot[mKey][mem][d]);
+                }
+              });
+            });
+          });
+          if (fullMonth && !needsFullPushMonth) needsFullPushMonth = fullMonth;
+          setLiveSyncStatus('error', '동기화 오류');
+          showToast(`시트 저장 오류: ${err.message}`, 'error');
+        } finally {
+          isSyncing = false;
+          if (hasPendingChanges()) scheduleAutoSync();
+        }
+      }
+
+      async function pullFromSheet(triggerBtn, silent = false) {
+        const inputEl = document.getElementById('gasUrlInput');
+        const url = (inputEl && inputEl.value.trim()) || gasUrl;
+        if (!url) {
+          if (!silent) showToast('먼저 연동 설정에서 Google Apps Script URL을 입력해 주세요.', 'error');
+          return;
+        }
+        if (isSyncing || hasPendingChanges()) return;
+        isSyncing = true;
+        if (!silent) setLiveSyncStatus('syncing', '불러오는 중...');
+
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = '불러오는 중...';
+        }
+        try {
+          const normalized = await fetchRemoteSheetRaw(url);
+          const remoteMonths = Object.keys(normalized);
+          if (remoteMonths.length === 0) {
+            if (!silent) showToast('시트에서 유효한 월별 데이터를 찾지 못했습니다.', 'error');
+            setLiveSyncStatus('synced', `연결됨 ${getNowTimeLabel()}`);
+            return;
+          }
+
+          lunchData = normalized;
+          if (!lunchData[activeMonth]) activeMonth = remoteMonths[0];
+          lastPullAt = Date.now();
+          saveState();
+          renderAll();
+          setLiveSyncStatus('synced', `동기화 ${getNowTimeLabel()}`);
+          if (!silent) showToast(`구글 시트 데이터(${remoteMonths.join(', ')})를 불러왔습니다.`);
+        } catch (err) {
+          console.error('[Sheet Pull Error]', err);
+          setLiveSyncStatus('error', '동기화 오류');
+          if (!silent) showToast(`시트 불러오기 실패: ${err.message}`, 'error');
+        } finally {
+          isSyncing = false;
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = origHtml;
+          }
+        }
+      }
+
+      async function pushToSheet(triggerBtn) {
+        const inputEl = document.getElementById('gasUrlInput');
+        const url = (inputEl && inputEl.value.trim()) || gasUrl;
+        if (!url) {
+          showToast('먼저 연동 설정에서 Google Apps Script URL을 입력해 주세요.', 'error');
+          return;
+        }
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = '저장 중...';
+        }
+        setLiveSyncStatus('syncing', '저장중...');
+        try {
+          const json = await postMonthToSheet(url, activeMonth, lunchData[activeMonth]);
+          if (json && json.status === 'ok') {
+            pendingEdits = {};
+            needsFullPushMonth = null;
+            setLiveSyncStatus('synced', `저장됨 ${getNowTimeLabel()}`);
+            showToast(`구글 시트 [${activeMonth}]에 성공적으로 저장되었습니다.`);
+          } else {
+            setLiveSyncStatus('error', '동기화 오류');
+            showToast((json && json.message) || '시트 저장 중 오류가 발생했습니다.', 'error');
+          }
+        } catch (err) {
+          console.error('[Sheet Push Error]', err);
+          setLiveSyncStatus('error', '동기화 오류');
+          showToast(`시트 내보내기 실패: ${err.message}`, 'error');
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = origHtml;
+          }
+        }
+      }
+
+      function startRealtimePolling() {
+        if (autoPullTimer) clearInterval(autoPullTimer);
+        autoPullTimer = setInterval(() => {
+          if (document.hidden || !gasUrl || isSyncing || hasPendingChanges()) return;
+          pullFromSheet(null, true);
+        }, 15000);
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && gasUrl && !isSyncing && !hasPendingChanges()) {
+            if (Date.now() - lastPullAt > 4000) {
+              pullFromSheet(null, true);
+            }
+          }
+        });
+      }
+
+      // =======================================================
+      // 5. NAVIGATION & RENDER FUNCTIONS
+      // =======================================================
+      function switchTab(tabName) {
+        activeTab = tabName;
+        if (tabName === 'sheet') {
+          const { nextDate } = getTodayAndNextDates();
+          if (nextDate) {
+            selectedDate = nextDate;
+          }
+        }
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const activePanel = document.getElementById(`view-${tabName}`);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.view-tab-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === tabName;
+          btn.className = `view-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+            isAct
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+          }`;
+        });
+
+        document.querySelectorAll('.mo-tab-btn').forEach(btn => {
+          const isAct = btn.dataset.tab === tabName;
+          btn.className = `mo-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-extrabold whitespace-nowrap transition ${
+            isAct ? 'text-dv bg-dv-light' : 'text-slate-400 hover:text-slate-700'
+          }`;
+        });
+
+        if (tabName === 'sheet') {
+          renderDailySummary();
+          renderLunchSheet();
+          requestAnimationFrame(scrollSelectedDateChipIntoView);
+        }
+      }
+
+      function scrollSelectedDateChipIntoView() {
+        const container = document.getElementById('sheetDateChips');
+        if (!container) return;
+        const activeBtn = container.querySelector('button[data-is-selected="true"]');
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }
+
+      function renderMonthTabs() {
+        const months = Object.keys(lunchData);
+        const pcContainer = document.getElementById('monthTabsContainer');
+
+        // 월이 4개 이상이면 깔끔한 드롭다운 셀렉트로 전환하여 상단 탭 겹침 방지
+        if (months.length >= 4) {
+          pcContainer.innerHTML = `
+            <select id="pcMonthSelect" class="custom-select bg-white text-slate-900 text-xs font-extrabold rounded-lg px-2.5 py-1 border border-slate-200/80 focus:outline-none cursor-pointer">
+              ${months.map(m => `<option value="${escapeHtml(m)}" ${m === activeMonth ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            </select>
+          `;
+        } else {
+          pcContainer.innerHTML = months.map(m => {
+            const isAct = m === activeMonth;
+            return `<button type="button" data-month="${escapeHtml(m)}"
+              class="month-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition whitespace-nowrap ${
+                isAct
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }">${escapeHtml(m)}</button>`;
+          }).join('');
+        }
+
+        const moHtml = months.map(m => {
+          const isAct = m === activeMonth;
+          return `<button type="button" data-month="${escapeHtml(m)}"
+            class="month-tab-btn px-3 py-1 rounded-lg text-xs font-extrabold transition whitespace-nowrap ${
+              isAct
+                ? 'bg-slate-900 text-white shadow-2xs'
+                : 'text-slate-500 hover:text-slate-800'
+            }">${escapeHtml(m)}</button>`;
+        }).join('');
+
+        document.getElementById('mobileMonthTabsContainer').innerHTML = moHtml;
+      }
+
+      function renderMenuLegend() {
+        const container = document.getElementById('menuLegendContainer');
+        if (!container) return;
+        container.innerHTML = MENU_LIST.map(m => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border font-bold whitespace-nowrap ${m.badge}">
+            <span class="w-1.5 h-1.5 rounded-full ${m.dot}"></span>
+            <span>${escapeHtml(m.name)}</span>
+            <span class="opacity-75 font-semibold tabular-nums">${m.price.toLocaleString()}원</span>
+          </span>
+        `).join('');
+      }
+
+      // -------------------------------------------------------
+      // HOME DASHBOARD RENDER
+      // -------------------------------------------------------
+      function buildDayStats(monthObj, dateStr) {
+        const menuCounts = {};
+        const orderedMembers = [];
+        const unorderedMembers = [];
+        let totalCount = 0;
+
+        if (monthObj && dateStr) {
+          monthObj.members.forEach(mem => {
+            const val = (monthObj.orders[mem] && monthObj.orders[mem][dateStr]) || '';
+            if (val) {
+              totalCount++;
+              orderedMembers.push(mem);
+              menuCounts[val] = (menuCounts[val] || 0) + 1;
+            } else {
+              unorderedMembers.push(mem);
+            }
+          });
+        }
+        return { totalCount, menuCounts, orderedMembers, unorderedMembers };
+      }
+
+      function renderHomeDashboard() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj) return;
+        const { todayDate, nextDate } = getTodayAndNextDates();
+
+        const todayDow = getWeekdayNameFromLabel(todayDate);
+        const nextDow = getWeekdayNameFromLabel(nextDate);
+        document.getElementById('homeTodayDateLabel').textContent = todayDate ? `· ${todayDate}${todayDow ? ` (${todayDow})` : ''}` : '';
+        document.getElementById('homeNextDateLabel').textContent = nextDate ? `· ${nextDate}${nextDow ? ` (${nextDow})` : ''}` : '';
+
+        const todayStats = buildDayStats(monthObj, todayDate);
+        const nextStats = buildDayStats(monthObj, nextDate);
+
+        // 오늘 카드
+        document.getElementById('homeTodayCount').textContent = todayStats.totalCount;
+        document.getElementById('homeTodayOrderedCnt').textContent = `${todayStats.orderedMembers.length}명`;
+        document.getElementById('homeTodayUnorderedCnt').textContent = `${todayStats.unorderedMembers.length}명`;
+
+        const todayOrdEl = document.getElementById('homeTodayOrderedList');
+        todayOrdEl.innerHTML = todayStats.orderedMembers.length > 0
+          ? todayStats.orderedMembers.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/95 text-emerald-700 border border-emerald-200/80 shadow-2xs whitespace-nowrap">${escapeHtml(m)}</span>`).join('')
+          : `<span class="text-[11px] text-emerald-700/70">없음</span>`;
+
+        const todayUnordEl = document.getElementById('homeTodayUnorderedList');
+        todayUnordEl.innerHTML = todayStats.unorderedMembers.length > 0
+          ? todayStats.unorderedMembers.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/95 text-rose-600 border border-rose-200/80 shadow-2xs whitespace-nowrap">${escapeHtml(m)}</span>`).join('')
+          : `<span class="text-[11px] font-bold text-emerald-600">전원 완료</span>`;
+
+        const todayMenusEl = document.getElementById('homeTodayMenuPills');
+        const todayActiveMenus = Object.keys(todayStats.menuCounts);
+        todayMenusEl.innerHTML = todayActiveMenus.length > 0
+          ? todayActiveMenus.map(mName => {
+              const info = MENU_MAP[mName] || { dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-700 border-slate-200' };
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold border whitespace-nowrap ${info.badge}">
+                <span class="w-1.5 h-1.5 rounded-full ${info.dot}"></span>
+                <span>${escapeHtml(mName)}</span>
+                <span class="font-black tabular-nums">${todayStats.menuCounts[mName]}</span>
+              </span>`;
+            }).join('')
+          : `<span class="text-xs text-slate-400">접수된 도시락 주문이 없습니다.</span>`;
+
+        // 다음날 카드
+        document.getElementById('homeNextCount').textContent = nextStats.totalCount;
+        document.getElementById('homeNextOrderedCnt').textContent = `${nextStats.orderedMembers.length}명`;
+        document.getElementById('homeNextUnorderedCnt').textContent = `${nextStats.unorderedMembers.length}명`;
+
+        const nextOrdEl = document.getElementById('homeNextOrderedList');
+        nextOrdEl.innerHTML = nextStats.orderedMembers.length > 0
+          ? nextStats.orderedMembers.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-400/15 text-emerald-200 border border-emerald-400/25 whitespace-nowrap">${escapeHtml(m)}</span>`).join('')
+          : `<span class="text-[11px] text-slate-400">없음</span>`;
+
+        const nextUnordEl = document.getElementById('homeNextUnorderedList');
+        nextUnordEl.innerHTML = nextStats.unorderedMembers.length > 0
+          ? nextStats.unorderedMembers.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-400/15 text-rose-200 border border-rose-400/25 whitespace-nowrap">${escapeHtml(m)}</span>`).join('')
+          : `<span class="text-[11px] font-bold text-emerald-300">전원 완료</span>`;
+
+        const nextMenusEl = document.getElementById('homeNextMenuPills');
+        const nextActiveMenus = Object.keys(nextStats.menuCounts);
+        nextMenusEl.innerHTML = nextActiveMenus.length > 0
+          ? nextActiveMenus.map(mName => {
+              const info = MENU_MAP[mName] || { dot: 'bg-orange-400' };
+              return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-white/10 text-white border border-white/15 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full ${info.dot}"></span>
+                <span>${escapeHtml(mName)}</span>
+                <span class="text-orange-300 font-black tabular-nums">${nextStats.menuCounts[mName]}</span>
+              </span>`;
+            }).join('')
+          : `<span class="text-xs text-slate-400">아직 입력된 다음날 주문이 없습니다.</span>`;
+
+        // 오늘/다음날 식단표 미리보기
+        const btnToday = document.getElementById('btnHomeMenuToday');
+        const btnNext = document.getElementById('btnHomeMenuNext');
+        btnToday.textContent = todayDow ? `오늘 (${todayDow})` : '오늘';
+        btnNext.textContent = nextDow ? `다음날 (${nextDow})` : '다음날';
+
+        btnToday.className = `px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap ${
+          homeMenuDayMode === 'today' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+        btnNext.className = `px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition whitespace-nowrap ${
+          homeMenuDayMode === 'next' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+
+        const targetDow = homeMenuDayMode === 'today' ? todayDow : nextDow;
+        const validDayKey = ['월', '화', '수', '목', '금'].includes(targetDow) ? targetDow : '월';
+        const menuState = weeklyMenuState || getDefaultWeeklyMenuState();
+        const previewGrid = document.getElementById('homeMenuPreviewGrid');
+
+        previewGrid.innerHTML = menuState.items.map(item => {
+          const info = MENU_MAP[item.category] || { bar: 'from-slate-400 to-slate-300', badge: 'bg-slate-100 text-slate-700 border-slate-200' };
+          const entry = (item.days && item.days[validDayKey]) || { main: '-' };
+          return `
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden hover:border-slate-300 hover:shadow-2xs transition">
+              <div class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${info.bar}"></div>
+              <div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold border whitespace-nowrap ${info.badge}">${escapeHtml(item.category)}</span>
+                  <span class="text-[11px] font-bold text-slate-400 tabular-nums">${item.price.toLocaleString()}원</span>
+                </div>
+                <div class="mt-2.5 text-[13px] sm:text-sm font-black text-slate-900 leading-snug break-keep">${escapeHtml(entry.main)}</div>
+                ${entry.sub ? `<div class="mt-1.5 text-[11px] text-slate-500 leading-relaxed break-keep">${escapeHtml(entry.sub)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 도시락 종류 및 단가 라인업
+        const lineupGrid = document.getElementById('homePriceLineupGrid');
+        lineupGrid.innerHTML = MENU_LIST.map(m => `
+          <div class="rounded-2xl border border-slate-200/80 bg-white px-3 py-3 sm:px-3.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:border-slate-300 hover:shadow-2xs transition">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${m.dot} shrink-0"></span>
+              <span class="text-[13px] sm:text-xs font-extrabold text-slate-800 whitespace-nowrap">${escapeHtml(m.name)}</span>
+            </div>
+            <span class="text-[13px] sm:text-xs font-black text-slate-900 tabular-nums whitespace-nowrap pl-3.5 sm:pl-0">${m.price.toLocaleString()}원</span>
+          </div>
+        `).join('');
+      }
+
+      // -------------------------------------------------------
+      // DAILY SUMMARY RENDER
+      // -------------------------------------------------------
+      function renderDailySummary() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj) return;
+        ensureValidSelectedDate();
+
+        const selectEl = document.getElementById('lunchDateSelect');
+        selectEl.innerHTML = monthObj.dates.map(d =>
+          `<option value="${escapeHtml(d)}" ${d === selectedDate ? 'selected' : ''}>${escapeHtml(d)}</option>`
+        ).join('');
+
+        const menuGroups = {};
+        MENU_LIST.forEach(m => { menuGroups[m.name] = []; });
+        const unordered = [];
+        let totalCount = 0;
+        let totalCost = 0;
+
+        monthObj.members.forEach(member => {
+          const menu = (monthObj.orders[member] && monthObj.orders[member][selectedDate]) || '';
+          if (menu) {
+            totalCount++;
+            totalCost += MENU_MAP[menu] ? MENU_MAP[menu].price : 0;
+            if (!menuGroups[menu]) menuGroups[menu] = [];
+            menuGroups[menu].push(member);
+          } else {
+            unordered.push(member);
+          }
+        });
+
+        document.getElementById('kpiDailyCount').textContent = totalCount;
+        document.getElementById('kpiDailyCost').textContent = formatKRW(totalCost);
+        document.getElementById('kpiOrderedCount').textContent = `${totalCount}명`;
+        document.getElementById('kpiUnorderedCount').textContent = `${unordered.length}명`;
+        document.getElementById('unorderedBadge').textContent = `${unordered.length}명`;
+
+        const breakdownEl = document.getElementById('dailyMenuBreakdown');
+        const activeMenus = Object.keys(menuGroups).filter(k => menuGroups[k].length > 0);
+        if (activeMenus.length === 0) {
+          breakdownEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">선택한 날짜(${escapeHtml(selectedDate)})에 주문 내역이 없습니다.</div>`;
+        } else {
+          breakdownEl.innerHTML = activeMenus.map(menuName => {
+            const members = menuGroups[menuName];
+            const info = MENU_MAP[menuName] || { dot: 'bg-slate-400', price: 0, badge: 'bg-slate-100 text-slate-700 border-slate-200' };
+            return `
+              <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold border whitespace-nowrap ${info.badge}">
+                    <span class="w-1.5 h-1.5 rounded-full ${info.dot}"></span>
+                    ${escapeHtml(menuName)}
+                  </span>
+                  <span class="text-xs font-black text-slate-900 tabular-nums">${members.length}개</span>
+                  <span class="text-[11px] text-slate-400 tabular-nums">(${formatKRW(members.length * info.price)})</span>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${members.map(m => `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 whitespace-nowrap">${escapeHtml(m)}</span>`).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const unorderedEl = document.getElementById('dailyUnorderedList');
+        if (unordered.length === 0) {
+          unorderedEl.innerHTML = `<span class="text-xs font-bold text-emerald-700">전원 작성 완료!</span>`;
+        } else {
+          unorderedEl.innerHTML = unordered.map(m =>
+            `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-rose-700 border border-rose-200/80 whitespace-nowrap">${escapeHtml(m)}</span>`
+          ).join('');
+        }
+      }
+
+      // -------------------------------------------------------
+      // ORDER SHEET RENDER (CARD MODE + TABLE MODE)
+      // -------------------------------------------------------
+      function updateSheetModeButtons() {
+        const cardBtn = document.getElementById('btnSheetModeCard');
+        const tableBtn = document.getElementById('btnSheetModeTable');
+        const cardView = document.getElementById('sheetCardView');
+        const tableView = document.getElementById('sheetTableView');
+
+        if (sheetViewMode === 'card') {
+          cardBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap bg-white text-slate-900 shadow-2xs';
+          tableBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap text-slate-500 hover:text-slate-800';
+          cardView.classList.remove('hidden');
+          tableView.classList.add('hidden');
+        } else {
+          tableBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap bg-white text-slate-900 shadow-2xs';
+          cardBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap text-slate-500 hover:text-slate-800';
+          tableView.classList.remove('hidden');
+          cardView.classList.add('hidden');
+        }
+      }
+
+      function renderLunchSheet() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj) return;
+        updateSheetModeButtons();
+
+        const { nextDate } = getTodayAndNextDates();
+        const selDow = getWeekdayNameFromLabel(selectedDate);
+        const badgeEl = document.getElementById('sheetActiveDateBadge');
+        if (badgeEl) {
+          const prefix = selectedDate === nextDate ? '다음날 주문 · ' : '선택일 · ';
+          badgeEl.textContent = `${prefix}${selectedDate}${selDow ? ` (${selDow})` : ''}`;
+        }
+
+        const q = sheetSearchQuery.trim().toLowerCase();
+        const filteredMembers = q
+          ? monthObj.members.filter(m => m.toLowerCase().includes(q))
+          : monthObj.members;
+
+        const optionsHtml = `<option value="">선택 안함</option>` + MENU_LIST.map(m =>
+          `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${m.price.toLocaleString()}원)</option>`
+        ).join('');
+
+        const shortOptionsHtml = `<option value="">-</option>` + MENU_LIST.map(m =>
+          `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`
+        ).join('');
+
+        // 1. 날짜별 간편입력 렌더링
+        const chipsEl = document.getElementById('sheetDateChips');
+        chipsEl.innerHTML = monthObj.dates.map(d => {
+          const isSel = d === selectedDate;
+          const isNext = d === nextDate;
+          const cnt = monthObj.members.filter(mem => monthObj.orders[mem] && monthObj.orders[mem][d]).length;
+          return `
+            <button type="button" data-chip-date="${escapeHtml(d)}" data-is-selected="${isSel ? 'true' : 'false'}"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${
+                isSel
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+              }">
+              <span>${escapeHtml(d)}${isNext ? ' (다음날)' : ''}</span>
+              ${cnt > 0 ? `<span class="px-1.5 py-0.2 rounded-md text-[10px] tabular-nums ${isSel ? 'bg-dv text-white' : 'bg-white text-slate-600'}">${cnt}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        const cardsEl = document.getElementById('sheetMemberCards');
+        if (filteredMembers.length === 0) {
+          cardsEl.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">일치하는 팀원 이름이 없습니다.</div>`;
+        } else {
+          cardsEl.innerHTML = filteredMembers.map(member => {
+            const val = (monthObj.orders[member] && monthObj.orders[member][selectedDate]) || '';
+            const info = val ? MENU_MAP[val] : null;
+            const selectStyle = info
+              ? info.cell
+              : 'bg-slate-50 text-slate-500 border-slate-200/90 hover:border-slate-300';
+            const delBtn = isAdmin
+              ? `<button type="button" data-del-member="${escapeHtml(member)}" title="팀원 삭제" class="text-slate-300 hover:text-rose-500 text-xs px-1">✕</button>`
+              : '';
+            return `
+              <div class="rounded-2xl border border-slate-200/85 bg-white p-3.5 flex items-center justify-between gap-2.5 shadow-2xs hover:border-slate-300 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${info ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(member)}</div>
+                    <div class="text-[11px] font-semibold ${info ? 'text-slate-500' : 'text-slate-400'} whitespace-nowrap">${info ? `${info.price.toLocaleString()}원` : '미작성'}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <select data-member="${escapeHtml(member)}" data-date="${escapeHtml(selectedDate)}"
+                    class="custom-select min-w-[116px] sm:min-w-[126px] px-2.5 py-2 rounded-xl text-xs font-extrabold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-dv/40 transition ${selectStyle}">
+                    ${optionsHtml.replace(`value="${escapeHtml(val)}"`, `value="${escapeHtml(val)}" selected`)}
+                  </select>
+                  ${delBtn}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 2. 전체 시트 표 렌더링
+        const thead = document.getElementById('lunchSheetHead');
+        const tbody = document.getElementById('lunchSheetBody');
+
+        thead.innerHTML = `
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+            <th class="sticky left-0 z-20 bg-slate-50 px-3 py-2.5 min-w-[92px] sticky-col-shadow">인원</th>
+            ${monthObj.dates.map(d => {
+              const isSel = d === selectedDate;
+              return `
+                <th class="px-1.5 py-2 text-center min-w-[92px]">
+                  <button type="button" data-select-date="${escapeHtml(d)}"
+                    class="w-full px-2 py-1 rounded-lg font-extrabold transition ${
+                      isSel ? 'bg-slate-900 text-white shadow-2xs' : 'hover:bg-slate-200/70 text-slate-700'
+                    }">${escapeHtml(d)}</button>
+                </th>
+              `;
+            }).join('')}
+          </tr>
+        `;
+
+        tbody.innerHTML = filteredMembers.map(member => {
+          const mOrders = monthObj.orders[member] || {};
+          const delBtn = isAdmin
+            ? `<button type="button" data-del-member="${escapeHtml(member)}" title="팀원 삭제" class="text-slate-300 hover:text-rose-500 text-[11px] px-1">✕</button>`
+            : '';
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="sticky left-0 z-10 bg-white px-3 py-2 font-bold text-slate-800 sticky-col-shadow">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="whitespace-nowrap">${escapeHtml(member)}</span>
+                  ${delBtn}
+                </div>
+              </td>
+              ${monthObj.dates.map(d => {
+                const val = mOrders[d] || '';
+                const style = val && MENU_MAP[val]
+                  ? MENU_MAP[val].cell
+                  : 'bg-white text-slate-400 border-slate-200/80 hover:border-slate-300';
+                const isSelCol = d === selectedDate ? 'ring-1 ring-dv/30' : '';
+                return `
+                  <td class="px-1 py-1.5">
+                    <select data-member="${escapeHtml(member)}" data-date="${escapeHtml(d)}"
+                      class="lunch-cell-select w-full px-1.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-dv/40 transition ${style} ${isSelCol}">
+                      ${shortOptionsHtml.replace(`value="${escapeHtml(val)}"`, `value="${escapeHtml(val)}" selected`)}
+                    </select>
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------
+      // MONTHLY SETTLEMENT RENDER (PC TABLE + MOBILE CARDS)
+      // -------------------------------------------------------
+      function renderSettlementTable() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj) return;
+
+        const thead = document.getElementById('settlementHead');
+        const tbody = document.getElementById('settlementBody');
+        const tfoot = document.getElementById('settlementFoot');
+        const moCards = document.getElementById('mobileSettlementCards');
+
+        thead.innerHTML = `
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+            <th class="sticky left-0 z-10 bg-slate-50 px-4 py-3 text-left sticky-col-shadow min-w-[84px]">인원</th>
+            ${MENU_LIST.map(m => `
+              <th class="px-3 py-2.5 text-right whitespace-nowrap">
+                <div class="font-extrabold text-slate-800">${escapeHtml(m.name)}</div>
+                <div class="text-[10px] font-medium text-slate-400">${m.price.toLocaleString()}원</div>
+              </th>
+            `).join('')}
+            <th class="px-3 py-3 text-right whitespace-nowrap">총 수량</th>
+            <th class="px-4 py-3 text-right whitespace-nowrap text-dv-dark">월 정산 금액</th>
+          </tr>
+        `;
+
+        const colTotals = {};
+        MENU_LIST.forEach(m => { colTotals[m.name] = 0; });
+        let grandCount = 0;
+        let grandCost = 0;
+        const memberSummaries = [];
+
+        tbody.innerHTML = monthObj.members.map(member => {
+          const mOrders = monthObj.orders[member] || {};
+          const counts = {};
+          MENU_LIST.forEach(m => { counts[m.name] = 0; });
+          let rowCount = 0;
+          let rowCost = 0;
+
+          monthObj.dates.forEach(d => {
+            const val = mOrders[d];
+            if (val && MENU_MAP[val]) {
+              counts[val]++;
+              colTotals[val]++;
+              rowCount++;
+              rowCost += MENU_MAP[val].price;
+            }
+          });
+
+          grandCount += rowCount;
+          grandCost += rowCost;
+          memberSummaries.push({ member, counts, rowCount, rowCost });
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-bold text-slate-800 sticky-col-shadow">${escapeHtml(member)}</td>
+              ${MENU_LIST.map(m => `
+                <td class="px-3 py-2.5 tabular-nums ${counts[m.name] > 0 ? 'font-bold text-slate-800' : 'text-slate-300'}">${counts[m.name]}</td>
+              `).join('')}
+              <td class="px-3 py-2.5 tabular-nums font-bold text-slate-700">${rowCount}</td>
+              <td class="px-4 py-2.5 tabular-nums font-extrabold ${rowCost > 0 ? 'text-dv-dark' : 'text-slate-300'}">${formatKRW(rowCost)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td class="sticky left-0 z-10 bg-slate-50 px-4 py-3 text-left font-extrabold text-slate-900 sticky-col-shadow">합계</td>
+            ${MENU_LIST.map(m => `<td class="px-3 py-3 tabular-nums text-slate-800">${colTotals[m.name]}</td>`).join('')}
+            <td class="px-3 py-3 tabular-nums font-extrabold text-slate-900">${grandCount}</td>
+            <td class="px-4 py-3 tabular-nums font-black text-dv-dark">${formatKRW(grandCost)}</td>
+          </tr>
+        `;
+
+        // 모바일 정산 카드
+        moCards.innerHTML = memberSummaries.map(s => {
+          const orderedPills = MENU_LIST.filter(m => s.counts[m.name] > 0).map(m => `
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border whitespace-nowrap ${m.badge}">
+              ${escapeHtml(m.name)} ${s.counts[m.name]}개
+            </span>
+          `).join('');
+          return `
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-slate-900">${escapeHtml(s.member)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 tabular-nums">${s.rowCount}개</span>
+                </div>
+                <span class="text-sm font-black tabular-nums ${s.rowCost > 0 ? 'text-dv-dark' : 'text-slate-300'}">${formatKRW(s.rowCost)}</span>
+              </div>
+              ${orderedPills ? `<div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-1">${orderedPills}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('monthlyGrandTotalBadge').textContent = formatKRW(grandCost);
+      }
+
+      // -------------------------------------------------------
+      // WEEKLY MENU RENDER
+      // -------------------------------------------------------
+      function renderWeeklyMenu() {
+        const state = weeklyMenuState || getDefaultWeeklyMenuState();
+        const periodBadge = document.getElementById('weeklyMenuPeriodBadge');
+        const updatedAtEl = document.getElementById('weeklyMenuUpdatedAt');
+        if (periodBadge) periodBadge.textContent = state.period || '';
+        if (updatedAtEl) {
+          updatedAtEl.textContent = state.updatedAt ? `최근 최신화: ${state.updatedAt}` : '';
+        }
+
+        const filterWrap = document.getElementById('menuDayFilterWrap');
+        filterWrap.innerHTML = [
+          `<button type="button" data-day="ALL" class="menu-day-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap">전체 (월~금)</button>`,
+          ...state.days.map(d => `<button type="button" data-day="${d.key}" class="menu-day-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap">${d.key}${d.date ? ` (${escapeHtml(d.date)})` : ''}</button>`)
+        ].join('');
+
+        document.querySelectorAll('.menu-day-btn').forEach(btn => {
+          const isAct = btn.dataset.day === selectedMenuDay;
+          btn.className = `menu-day-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${
+            isAct
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+          }`;
+        });
+
+        const container = document.getElementById('weeklyMenuCards');
+        const targetDays = selectedMenuDay === 'ALL'
+          ? state.days
+          : state.days.filter(d => d.key === selectedMenuDay);
+
+        container.innerHTML = state.items.map(item => {
+          const styleInfo = MENU_MAP[item.category] || { bar: 'from-slate-400 to-slate-300', badge: 'bg-slate-100 text-slate-700 border-slate-200' };
+          return `
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden hover:border-slate-300 hover:shadow-card transition">
+              <div class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${styleInfo.bar}"></div>
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-3 pt-0.5 border-b border-slate-100">
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold border whitespace-nowrap ${styleInfo.badge}">${escapeHtml(item.title)}</span>
+                  <span class="text-xs font-bold text-slate-500 tabular-nums whitespace-nowrap">${item.price.toLocaleString()}원</span>
+                </div>
+                <div class="mt-3 space-y-2.5">
+                  ${targetDays.map(d => {
+                    const entry = (item.days && item.days[d.key]) || { main: '-' };
+                    return `
+                      <div class="flex items-start gap-2.5 text-xs">
+                        <span class="shrink-0 w-9 py-0.5 rounded-lg text-center font-extrabold bg-slate-100 text-slate-700">${d.key}</span>
+                        <div class="min-w-0 flex-1">
+                          <div class="font-bold text-slate-800 leading-snug break-keep">${escapeHtml(entry.main)}</div>
+                          ${entry.sub ? `<div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed break-keep">${escapeHtml(entry.sub)}</div>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+              ${item.note ? `<p class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-400 break-keep">※ ${escapeHtml(item.note)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderMonthTabs();
+        renderHomeDashboard();
+        renderDailySummary();
+        renderLunchSheet();
+        renderSettlementTable();
+        updateSheetStatusDot();
+        updateAdminUI();
+      }
+
+      // =======================================================
+      // 6. WEEKLY MENU FETCH & MANUAL EDIT
+      // =======================================================
+      function applyPeriodToMenuState(base, text) {
+        const dayKeys = ['월', '화', '수', '목', '금'];
+        const pMatch = String(text || '').match(/(\d{1,2})\s*(?:월|[./])\s*(\d{1,2})\s*일?\s*[~-]\s*(\d{1,2})\s*(?:월|[./])\s*(\d{1,2})\s*일?/);
+        if (pMatch) {
+          const startM = Number(pMatch[1]);
+          const startD = Number(pMatch[2]);
+          const endM = Number(pMatch[3]);
+          const endD = Number(pMatch[4]);
+          base.period = `${startM}/${startD} ~ ${endM}/${endD}`;
+
+          const year = new Date().getFullYear();
+          const startDateObj = new Date(year, startM - 1, startD);
+          if (!isNaN(startDateObj.getTime())) {
+            base.days = dayKeys.map((dk, idx) => {
+              const dObj = new Date(startDateObj);
+              dObj.setDate(startDateObj.getDate() + idx);
+              const dStr = `${dObj.getMonth() + 1}/${dObj.getDate()}`;
+              return { key: dk, label: `${dk}요일 (${dStr})`, date: dStr };
+            });
+          }
+        }
+        const now = new Date();
+        base.updatedAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function parseJundosirakText(rawText) {
+        const base = getDefaultWeeklyMenuState();
+        const dayKeys = ['월', '화', '수', '목', '금'];
+        const categoryMatchers = [
+          { category: '뜨근 한식', keywords: ['뜨끈 한식', '뜨근 한식', '한식 도시락'] },
+          { category: '뜨끈 일품', keywords: ['뜨끈 일품', '일품 도시락'] },
+          { category: '뜨끈 덮밥', keywords: ['뜨끈 덮밥'] },
+          { category: '유부초밥', keywords: ['유부초밥 도시락', '유부초밥'] },
+          { category: '샐러드', keywords: ['샐러드 도시락', '샐러드'] },
+          { category: '샌드위치', keywords: ['샌드위치 도시락', '샌드위치'] },
+          { category: '파스타', keywords: ['파스타 도시락', '파스타'] }
+        ];
+        const norm = (s) => String(s || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+        const matchCat = (s) => {
+          const cleaned = norm(s).replace(/^[#|\-\s]+|[|\s]+$/g, '');
+          if (!cleaned || cleaned.length > 40 || cleaned.startsWith('※') || cleaned.includes('요일')) return null;
+          return categoryMatchers.find(m => m.keywords.some(k => cleaned.includes(k))) || null;
+        };
+
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let currentCat = null;
+        const matchedSet = new Set();
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/^[\s|:-]+$/.test(line)) continue;
+
+          const hasDelim = line.includes('|') || line.includes('\t');
+          if (hasDelim) {
+            const parts = line.split(/[|\t]/).map(norm).filter(Boolean);
+            if (parts.length > 0) {
+              const uniqueParts = parts.filter((v, idx) => idx === 0 || v !== parts[idx - 1]);
+              if (uniqueParts.length === 1) {
+                const cat = matchCat(uniqueParts[0]);
+                if (cat) { currentCat = cat; continue; }
+              }
+              const first = parts[0];
+              const dk = dayKeys.find(k => first === `${k}요일` || first === k || first.startsWith(`${k}요일`));
+              if (dk && currentCat) {
+                const targetItem = base.items.find(it => it.category === currentCat.category);
+                const rest = parts.slice(1).filter((v, idx, arr) => idx === 0 || v !== arr[idx - 1]);
+                if (targetItem && rest.length > 0) {
+                  if (currentCat.category === '뜨근 한식' && rest.length >= 2) {
+                    targetItem.days[dk] = { main: rest[rest.length - 1], sub: rest.slice(0, -1).join(' / ') };
+                  } else {
+                    targetItem.days[dk] = { main: rest[0], sub: rest.length > 1 ? rest.slice(1).join(' / ') : '' };
+                  }
+                  matchedSet.add(currentCat.category);
+                  continue;
+                }
+              }
+            }
+          }
+
+          const plainCat = matchCat(line);
+          if (plainCat) { currentCat = plainCat; continue; }
+
+          if (currentCat) {
+            const cleanedLine = norm(line);
+            const dk = dayKeys.find(k => cleanedLine === `${k}요일` || cleanedLine === k);
+            if (dk) {
+              const targetItem = base.items.find(it => it.category === currentCat.category);
+              const collected = [];
+              let j = i + 1;
+              while (j < lines.length && collected.length < 2) {
+                const nextLine = norm(lines[j]);
+                if (!nextLine || /^[\s|:-]+$/.test(nextLine)) { j++; continue; }
+                if (dayKeys.some(k => nextLine === `${k}요일` || nextLine === k)) break;
+                if (nextLine.startsWith('※') || nextLine.startsWith('[') || nextLine === '요일' || nextLine.includes('원산지')) break;
+                if (matchCat(nextLine) && !nextLine.includes('/') && !nextLine.includes('+')) break;
+                collected.push(nextLine);
+                j++;
+              }
+              if (targetItem && collected.length > 0) {
+                if (currentCat.category === '뜨근 한식' && collected.length >= 2) {
+                  targetItem.days[dk] = { main: collected[1], sub: collected[0] };
+                } else {
+                  targetItem.days[dk] = { main: collected[0], sub: '' };
+                }
+                matchedSet.add(currentCat.category);
+                i = j - 1;
+              }
+            }
+          }
+        }
+
+        if (matchedSet.size === 0) return null;
+        applyPeriodToMenuState(base, rawText);
+        return base;
+      }
+
+      function parseJundosirakHtml(htmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, 'text/html');
+        const base = getDefaultWeeklyMenuState();
+        const dayKeys = ['월', '화', '수', '목', '금'];
+        const categoryMatchers = [
+          { category: '뜨근 한식', keywords: ['뜨끈 한식', '뜨근 한식', '한식 도시락', '한식'] },
+          { category: '뜨끈 일품', keywords: ['뜨끈 일품', '일품 도시락', '일품'] },
+          { category: '뜨끈 덮밥', keywords: ['뜨끈 덮밥', '덮밥'] },
+          { category: '유부초밥', keywords: ['유부초밥'] },
+          { category: '샐러드', keywords: ['샐러드'] },
+          { category: '샌드위치', keywords: ['샌드위치'] },
+          { category: '파스타', keywords: ['파스타'] }
+        ];
+
+        const norm = (str) => String(str || '').replace(/\s+/g, ' ').trim();
+        const matchCategory = (text) => {
+          const t = norm(text);
+          if (!t) return null;
+          return categoryMatchers.find(m => m.keywords.some(k => t.includes(k))) || null;
+        };
+
+        const findCategoryForTable = (table) => {
+          const firstRow = table.querySelector('tr');
+          if (firstRow) {
+            const m = matchCategory(firstRow.textContent);
+            if (m) return m;
+          }
+          const tableHead = norm(table.textContent).slice(0, 100);
+          const mSelf = matchCategory(tableHead);
+          if (mSelf) return mSelf;
+
+          let cur = table;
+          for (let depth = 0; depth < 4 && cur; depth++) {
+            let prev = cur.previousElementSibling;
+            let steps = 0;
+            while (prev && steps < 3) {
+              const txt = norm(prev.textContent);
+              if (txt && txt.length < 150) {
+                const m = matchCategory(txt);
+                if (m) return m;
+              }
+              prev = prev.previousElementSibling;
+              steps++;
+            }
+            cur = cur.parentElement;
+          }
+          return null;
+        };
+
+        const matchedSet = new Set();
+        const tables = Array.from(doc.querySelectorAll('table'));
+        tables.forEach((table) => {
+          const rows = Array.from(table.querySelectorAll('tr'));
+          if (rows.length < 2) return;
+          const matched = findCategoryForTable(table);
+          if (!matched) return;
+          const targetItem = base.items.find(it => it.category === matched.category);
+          if (!targetItem) return;
+
+          let updatedAnyDay = false;
+          rows.forEach((row) => {
+            const cells = Array.from(row.querySelectorAll('th, td')).map(c => norm(c.textContent)).filter(Boolean);
+            if (cells.length < 2) return;
+            const first = cells[0];
+            const dk = dayKeys.find(k => first === k || first === `${k}요일` || first.startsWith(`${k}요일`) || first.startsWith(`${k}(`));
+            if (!dk) return;
+
+            const rest = cells.slice(1);
+            const uniqueRest = rest.filter((v, i) => i === 0 || v !== rest[i - 1]);
+            if (uniqueRest.length === 0) return;
+
+            if (matched.category === '뜨근 한식' && uniqueRest.length >= 2) {
+              targetItem.days[dk] = { main: uniqueRest[uniqueRest.length - 1], sub: uniqueRest.slice(0, -1).join(' / ') };
+            } else {
+              targetItem.days[dk] = { main: uniqueRest[0], sub: uniqueRest.length > 1 ? uniqueRest.slice(1).join(' / ') : '' };
+            }
+            updatedAnyDay = true;
+          });
+
+          if (updatedAnyDay) matchedSet.add(matched.category);
+        });
+
+        if (matchedSet.size >= 3) {
+          applyPeriodToMenuState(base, doc.body ? doc.body.textContent : '');
+          return base;
+        }
+
+        const clone = doc.body ? doc.body.cloneNode(true) : null;
+        if (clone) {
+          clone.querySelectorAll('script, style, noscript').forEach(el => el.remove());
+          const plain = clone.innerHTML
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/(tr|p|div|li|h[1-6])>/gi, '\n')
+            .replace(/<\/(td|th)>/gi, '\t')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&amp;/gi, '&');
+          return parseJundosirakText(plain);
+        }
+        return null;
+      }
+
+      async function refreshWeeklyMenuFromWeb(triggerBtn) {
+        const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = '불러오는 중...';
+        }
+        const targetUrl = 'https://jundosirak.com/tablechart';
+        let parsed = null;
+
+        try {
+          if (gasUrl) {
+            try {
+              const sep = gasUrl.includes('?') ? '&' : '?';
+              const res = await fetch(`${gasUrl}${sep}action=menu&_t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+              if (res.ok) {
+                const txt = await res.text();
+                try {
+                  const j = JSON.parse(txt);
+                  if (j && j.html) parsed = parseJundosirakHtml(j.html);
+                } catch (_) {
+                  if (txt.includes('<table') || txt.includes('한식')) parsed = parseJundosirakHtml(txt);
+                }
+              }
+            } catch (_) {}
+          }
+
+          if (!parsed) {
+            try {
+              const res = await fetch(`https://r.jina.ai/${targetUrl}`, { headers: { 'Accept': 'text/plain' } });
+              if (res.ok) {
+                const mdText = await res.text();
+                if (mdText && mdText.includes('한식')) parsed = parseJundosirakText(mdText);
+              }
+            } catch (_) {}
+          }
+
+          if (!parsed) {
+            const fallbacks = [
+              { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, isJson: true },
+              { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, isJson: false }
+            ];
+            for (const fb of fallbacks) {
+              try {
+                const res = await fetch(fb.url);
+                if (!res.ok) continue;
+                let html = '';
+                if (fb.isJson) {
+                  const j = await res.json();
+                  html = (j && j.contents) || '';
+                } else {
+                  html = await res.text();
+                }
+                if (html && (html.includes('한식') || html.includes('<table'))) {
+                  parsed = parseJundosirakHtml(html);
+                  if (parsed) break;
+                }
+              } catch (_) {}
+            }
+          }
+
+          if (!parsed) {
+            showToast('자동 불러오기가 차단되었습니다. [직접 수정]에서 페이지 전체 복사 후 붙여넣기를 이용해 주세요.', 'error');
+            return;
+          }
+
+          weeklyMenuState = parsed;
+          saveWeeklyMenuState();
+          renderWeeklyMenu();
+          renderHomeDashboard();
+          showToast(`준도시락 최신 식단표(${parsed.period})로 업데이트되었습니다!`);
+        } catch (err) {
+          console.error('[Menu Refresh Error]', err);
+          showToast('메뉴 최신화 중 오류가 발생했습니다.', 'error');
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = origHtml;
+          }
+        }
+      }
+
+      function fillMenuEditModalFields(state) {
+        document.getElementById('editMenuPeriod').value = state.period || '';
+        document.getElementById('editMenuDates').value = state.days.map(d => d.date || '').join(', ');
+        const fieldsEl = document.getElementById('editMenuFields');
+        fieldsEl.innerHTML = state.items.map((item, idx) => `
+          <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2.5 bg-slate-50/50">
+            <div class="text-xs font-extrabold text-slate-800">${escapeHtml(item.title)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              ${state.days.map(d => {
+                const entry = (item.days && item.days[d.key]) || { main: '', sub: '' };
+                return `
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">${d.key}</label>
+                    <input type="text" data-edit-idx="${idx}" data-edit-day="${d.key}" value="${escapeHtml(entry.main || '')}"
+                      class="w-full px-2.5 py-1.5 rounded-xl text-xs border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-dv/30" />
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openMenuEditModal() {
+        const state = weeklyMenuState || getDefaultWeeklyMenuState();
+        document.getElementById('pasteMenuText').value = '';
+        fillMenuEditModalFields(state);
+        document.getElementById('menuEditModal').classList.remove('hidden');
+      }
+
+      // =======================================================
+      // 7. CSV EXPORT
+      // =======================================================
+      function exportCsv() {
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj) return;
+        const rows = [];
+        rows.push([`${activeMonth} 도시락`, ...monthObj.dates]);
+        monthObj.members.forEach(member => {
+          const mOrders = monthObj.orders[member] || {};
+          rows.push([member, ...monthObj.dates.map(d => mOrders[d] || '')]);
+        });
+        const csvContent = '\uFEFF' + rows.map(r =>
+          r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+        ).join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DV_도시락_${activeMonth}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`${activeMonth} 도시락 CSV 파일을 다운로드했습니다.`);
+      }
+
+      // =======================================================
+      // 8. EVENT LISTENERS
+      // =======================================================
+      document.getElementById('btnLogoHome').addEventListener('click', () => switchTab('home'));
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        try { localStorage.setItem(THEME_KEY, nextTheme); } catch (e) {}
+      });
+
+      document.getElementById('btnLiveSyncBadge').addEventListener('click', () => {
+        if (hasPendingChanges()) {
+          flushPendingEdits();
+        } else {
+          pullFromSheet(null, false);
+        }
+      });
+
+      document.getElementById('mainViewTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-tab-btn');
+        if (!btn) return;
+        switchTab(btn.dataset.tab);
+      });
+
+      document.getElementById('mobileBottomNav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.mo-tab-btn');
+        if (!btn) return;
+        switchTab(btn.dataset.tab);
+      });
+
+      // Home dashboard buttons
+      document.getElementById('btnHomeGoNextOrder').addEventListener('click', () => {
+        switchTab('sheet');
+      });
+
+      document.getElementById('btnHomeMenuToday').addEventListener('click', () => {
+        homeMenuDayMode = 'today';
+        renderHomeDashboard();
+      });
+
+      document.getElementById('btnHomeMenuNext').addEventListener('click', () => {
+        homeMenuDayMode = 'next';
+        renderHomeDashboard();
+      });
+
+      document.getElementById('btnHomeGoFullMenu').addEventListener('click', () => switchTab('menu'));
+
+      // Admin lock/unlock
+      document.getElementById('btnAdminToggle').addEventListener('click', () => {
+        if (isAdmin) {
+          isAdmin = false;
+          try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+          renderAll();
+          showToast('관리자 모드가 잠겼습니다.');
+        } else {
+          document.getElementById('adminPinInput').value = '';
+          document.getElementById('adminPinModal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('adminPinInput').focus(), 60);
+        }
+      });
+
+      document.getElementById('adminPinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('adminPinInput').value.trim();
+        if (entered === getAdminPin()) {
+          isAdmin = true;
+          try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (e) {}
+          closeAllModals();
+          renderAll();
+          showToast('관리자 모드가 활성화되었습니다.');
+        } else {
+          showToast('PIN 번호가 일치하지 않습니다.', 'error');
+          document.getElementById('adminPinInput').select();
+        }
+      });
+
+      document.getElementById('btnChangePin').addEventListener('click', () => {
+        const newPin = document.getElementById('newAdminPinInput').value.trim();
+        if (newPin.length < 4) {
+          showToast('PIN은 4자리 이상으로 입력해 주세요.', 'error');
+          return;
+        }
+        try { localStorage.setItem(ADMIN_PIN_KEY, newPin); } catch (e) {}
+        document.getElementById('newAdminPinInput').value = '';
+        showToast('관리자 PIN이 변경되었습니다.');
+      });
+
+      // Month switching & Add/Delete Next Month
+      const handleMonthClick = (e) => {
+        const btn = e.target.closest('.month-tab-btn');
+        if (!btn) return;
+        activeMonth = btn.dataset.month;
+        ensureValidSelectedDate();
+        renderAll();
+      };
+      document.getElementById('monthTabsContainer').addEventListener('click', handleMonthClick);
+      document.getElementById('monthTabsContainer').addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'pcMonthSelect') {
+          activeMonth = e.target.value;
+          ensureValidSelectedDate();
+          renderAll();
+        }
+      });
+      document.getElementById('mobileMonthTabsContainer').addEventListener('click', handleMonthClick);
+
+      document.getElementById('btnAddNextMonth').addEventListener('click', addNextMonthSheet);
+      document.getElementById('btnMobileAddMonth').addEventListener('click', addNextMonthSheet);
+      document.getElementById('btnDeleteMonth').addEventListener('click', deleteCurrentMonthSheet);
+      document.getElementById('btnMobileDeleteMonth').addEventListener('click', deleteCurrentMonthSheet);
+
+      // Daily Summary Date Controls
+      document.getElementById('lunchDateSelect').addEventListener('change', (e) => {
+        selectedDate = e.target.value;
+        renderDailySummary();
+        renderLunchSheet();
+      });
+
+      document.getElementById('btnPrevDate').addEventListener('click', () => {
+        const dates = lunchData[activeMonth]?.dates || [];
+        const idx = dates.indexOf(selectedDate);
+        if (idx > 0) {
+          selectedDate = dates[idx - 1];
+          renderDailySummary();
+          renderLunchSheet();
+        }
+      });
+
+      document.getElementById('btnNextDate').addEventListener('click', () => {
+        const dates = lunchData[activeMonth]?.dates || [];
+        const idx = dates.indexOf(selectedDate);
+        if (idx >= 0 && idx < dates.length - 1) {
+          selectedDate = dates[idx + 1];
+          renderDailySummary();
+          renderLunchSheet();
+        }
+      });
+
+      // Sheet Member Search
+      const searchInput = document.getElementById('sheetMemberSearch');
+      const clearSearchBtn = document.getElementById('btnClearMemberSearch');
+      searchInput.addEventListener('input', (e) => {
+        sheetSearchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !sheetSearchQuery);
+        renderLunchSheet();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        sheetSearchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderLunchSheet();
+      });
+
+      // Sheet View Mode Switch
+      document.getElementById('btnSheetModeCard').addEventListener('click', () => {
+        sheetViewMode = 'card';
+        renderLunchSheet();
+        requestAnimationFrame(scrollSelectedDateChipIntoView);
+      });
+      document.getElementById('btnSheetModeTable').addEventListener('click', () => {
+        sheetViewMode = 'table';
+        renderLunchSheet();
+      });
+
+      document.getElementById('sheetDateChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-chip-date]');
+        if (!btn) return;
+        selectedDate = btn.dataset.chipDate;
+        renderDailySummary();
+        renderLunchSheet();
+        requestAnimationFrame(scrollSelectedDateChipIntoView);
+      });
+
+      document.getElementById('lunchSheetHead').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-select-date]');
+        if (!btn) return;
+        selectedDate = btn.dataset.selectDate;
+        renderDailySummary();
+        renderLunchSheet();
+      });
+
+      const handleSheetOrderChange = (e) => {
+        const sel = e.target.closest('select[data-member]');
+        if (!sel) return;
+        const member = sel.dataset.member;
+        const date = sel.dataset.date;
+        const val = sel.value;
+        const monthObj = lunchData[activeMonth];
+        if (!monthObj.orders[member]) monthObj.orders[member] = {};
+        if (val) monthObj.orders[member][date] = val;
+        else delete monthObj.orders[member][date];
+
+        recordCellEdit(activeMonth, member, date, val);
+        saveState();
+        renderHomeDashboard();
+        renderDailySummary();
+        renderLunchSheet();
+        renderSettlementTable();
+        scheduleAutoSync();
+      };
+      document.getElementById('sheetMemberCards').addEventListener('change', handleSheetOrderChange);
+      document.getElementById('lunchSheetBody').addEventListener('change', handleSheetOrderChange);
+
+      const handleMemberDelete = (e) => {
+        const btn = e.target.closest('button[data-del-member]');
+        if (!btn || !isAdmin) return;
+        const member = btn.dataset.delMember;
+        openConfirm('팀원 삭제', `[${member}] 팀원을 ${activeMonth} 시트에서 삭제할까요?`, () => {
+          const monthObj = lunchData[activeMonth];
+          monthObj.members = monthObj.members.filter(m => m !== member);
+          delete monthObj.orders[member];
+          needsFullPushMonth = activeMonth;
+          saveState();
+          renderAll();
+          scheduleAutoSync();
+          showToast(`${member} 팀원이 삭제되었습니다.`);
+        });
+      };
+      document.getElementById('sheetMemberCards').addEventListener('click', handleMemberDelete);
+      document.getElementById('lunchSheetBody').addEventListener('click', handleMemberDelete);
+
+      document.getElementById('addMemberForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isAdmin) return;
+        const input = document.getElementById('newMemberName');
+        const name = input.value.trim();
+        if (!name) return;
+        const monthObj = lunchData[activeMonth];
+        if (monthObj.members.includes(name)) {
+          showToast('이미 등록된 팀원입니다.', 'error');
+          return;
+        }
+        monthObj.members.push(name);
+        monthObj.orders[name] = {};
+        input.value = '';
+        needsFullPushMonth = activeMonth;
+        saveState();
+        renderAll();
+        scheduleAutoSync();
+        showToast(`${name} 팀원이 추가되었습니다.`);
+      });
+
+      // Weekly menu controls
+      document.getElementById('menuDayFilterWrap').addEventListener('click', (e) => {
+        const btn = e.target.closest('.menu-day-btn');
+        if (!btn) return;
+        selectedMenuDay = btn.dataset.day;
+        renderWeeklyMenu();
+      });
+
+      document.getElementById('btnRefreshWeeklyMenu').addEventListener('click', (e) => {
+        refreshWeeklyMenuFromWeb(e.currentTarget);
+      });
+
+      document.getElementById('btnEditWeeklyMenu').addEventListener('click', openMenuEditModal);
+
+      document.getElementById('btnAutoParsePaste').addEventListener('click', () => {
+        const raw = document.getElementById('pasteMenuText').value.trim();
+        if (!raw) {
+          showToast('준도시락 식단표 텍스트를 먼저 붙여넣어 주세요.', 'error');
+          return;
+        }
+        const parsed = parseJundosirakText(raw);
+        if (!parsed) {
+          showToast('식단표 형식을 인식하지 못했습니다. 페이지 전체(Ctrl+A)를 복사해 붙여넣어 보세요.', 'error');
+          return;
+        }
+        weeklyMenuState = parsed;
+        fillMenuEditModalFields(parsed);
+        showToast(`식단표(${parsed.period})를 자동 분석했습니다! 확인 후 [저장하기]를 눌러주세요.`);
+      });
+
+      document.getElementById('btnSaveWeeklyMenuEdit').addEventListener('click', () => {
+        const state = weeklyMenuState || getDefaultWeeklyMenuState();
+        state.period = document.getElementById('editMenuPeriod').value.trim() || state.period;
+        const dateParts = document.getElementById('editMenuDates').value.split(',').map(s => s.trim());
+        state.days.forEach((d, i) => {
+          if (dateParts[i] !== undefined) {
+            d.date = dateParts[i];
+            d.label = `${d.key}요일${d.date ? ` (${d.date})` : ''}`;
+          }
+        });
+        document.querySelectorAll('#editMenuFields input[data-edit-idx]').forEach(inp => {
+          const idx = Number(inp.dataset.editIdx);
+          const dk = inp.dataset.editDay;
+          if (!state.items[idx].days[dk]) state.items[idx].days[dk] = { main: '' };
+          state.items[idx].days[dk].main = inp.value.trim();
+        });
+        const now = new Date();
+        state.updatedAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        weeklyMenuState = state;
+        saveWeeklyMenuState();
+        renderWeeklyMenu();
+        renderHomeDashboard();
+        closeAllModals();
+        showToast('주간 식단표가 저장되었습니다.');
+      });
+
+      document.getElementById('btnToggleLiveIframe').addEventListener('click', (e) => {
+        showLiveIframe = !showLiveIframe;
+        const box = document.getElementById('liveIframeContainer');
+        const iframe = document.getElementById('jundosirakIframe');
+        if (showLiveIframe) {
+          box.classList.remove('hidden');
+          if (iframe.src === 'about:blank') iframe.src = 'https://jundosirak.com/tablechart';
+          e.currentTarget.textContent = '실시간 닫기';
+        } else {
+          box.classList.add('hidden');
+          e.currentTarget.textContent = '실시간 원문';
+        }
+      });
+
+      // Header & Mobile Drawer Sync / Utility buttons
+      const openSheetModal = () => {
+        closeAllModals();
+        document.getElementById('gasUrlInput').value = gasUrl || '';
+        document.getElementById('newAdminPinInput').value = '';
+        document.getElementById('sheetModal').classList.remove('hidden');
+      };
+      const triggerResetConfirm = () => {
+        closeAllModals();
+        openConfirm('데이터 초기화', '브라우저에 저장된 도시락 수정 내역과 식단표를 초기 상태로 되돌릴까요?', () => {
+          lunchData = getDefaultLunchData();
+          weeklyMenuState = getDefaultWeeklyMenuState();
+          activeMonth = '12월';
+          selectedDate = '12/14';
+          saveState();
+          saveWeeklyMenuState();
+          renderWeeklyMenu();
+          renderAll();
+          showToast('초기 데이터로 복원되었습니다.');
+        });
+      };
+
+      document.getElementById('btnHeaderPull').addEventListener('click', (e) => pullFromSheet(e.currentTarget));
+      document.getElementById('btnHeaderPush').addEventListener('click', (e) => pushToSheet(e.currentTarget));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('btnOpenSheetModal').addEventListener('click', openSheetModal);
+      document.getElementById('btnResetData').addEventListener('click', triggerResetConfirm);
+
+      document.getElementById('btnOpenMobileDrawer').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.remove('hidden');
+      });
+      document.getElementById('btnDrawerPull').addEventListener('click', (e) => {
+        closeAllModals();
+        pullFromSheet(e.currentTarget);
+      });
+      document.getElementById('btnDrawerPush').addEventListener('click', (e) => {
+        closeAllModals();
+        pushToSheet(e.currentTarget);
+      });
+      document.getElementById('btnDrawerAddMonth').addEventListener('click', () => {
+        closeAllModals();
+        addNextMonthSheet();
+      });
+      document.getElementById('btnDrawerDeleteMonth').addEventListener('click', () => {
+        closeAllModals();
+        deleteCurrentMonthSheet();
+      });
+      document.getElementById('btnDrawerSheetModal').addEventListener('click', openSheetModal);
+      document.getElementById('btnDrawerCsv').addEventListener('click', () => {
+        closeAllModals();
+        exportCsv();
+      });
+      document.getElementById('btnDrawerReset').addEventListener('click', triggerResetConfirm);
+
+      document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+        gasUrl = document.getElementById('gasUrlInput').value.trim();
+        try { localStorage.setItem(GAS_URL_KEY, gasUrl); } catch (e) {}
+        updateSheetStatusDot();
+        closeAllModals();
+        showToast('구글 시트 연동 URL이 저장되었습니다.');
+        if (gasUrl) {
+          pullFromSheet(null, true);
+        }
+      });
+
+      document.getElementById('btnModalPull').addEventListener('click', (e) => pullFromSheet(e.currentTarget));
+      document.getElementById('btnModalPush').addEventListener('click', (e) => pushToSheet(e.currentTarget));
+
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeAllModals();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+      });
+
+      // =======================================================
+      // 9. INITIALIZATION
+      // =======================================================
+      initTheme();
+      loadState();
+      renderMenuLegend();
+      renderWeeklyMenu();
+      renderAll();
+      switchTab('home');
+      if (gasUrl) {
+        pullFromSheet(document.getElementById('btnHeaderPull'), true);
+      }
+      startRealtimePolling();
+    })();
+  </script>
+</body>
+</html>
